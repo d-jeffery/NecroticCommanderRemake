@@ -31,6 +31,13 @@ go test ./...
 go test ./path/to/pkg -run '^TestName$'   # single test
 ```
 
+## Seeing the game run
+
+The `go-ebiten-mcp` server (`.mcp.json`) starts the game, takes screenshots, sends input and reads game state. Use it to check visual and input changes.
+
+- On Windows, `game_stop` leaves the game running, and the next `game_start` then reuses that old build. After `game_stop`, run this in PowerShell: `Stop-Process -Id (Get-NetTCPConnection -LocalPort 8384 -State Listen).OwningProcess`
+- It uses a patched copy in `third_party/go-ebiten-mcp`, tied to Ebitengine v2.10.7. Read `third_party/README.md` before upgrading Ebitengine. If input stops working, check `injection` in `game_input_state`.
+
 ## Repository rules
 
 - Cover new code with unit tests in the same change. Keep game logic in functions that don't need a window or `*ebiten.Image`, so `go test` can exercise it.
