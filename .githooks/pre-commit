@@ -1,0 +1,17 @@
+#!/bin/sh
+# Blocks a commit when staged Go files are unformatted or any test fails.
+unformatted=$(git diff --cached --name-only --diff-filter=ACMR -- '*.go' |
+  while IFS= read -r f; do
+    out=$(git show ":$f" | gofmt -l 2>&1)
+    [ -z "$out" ] || printf '  %s\n' "$f"
+  done)
+if [ -n "$unformatted" ]; then
+  echo "pre-commit: not gofmt-formatted (run 'gofmt -w .' and re-stage):" >&2
+  echo "$unformatted" >&2
+  exit 1
+fi
+
+if ! go test ./...; then
+  echo "pre-commit: tests failed, commit blocked." >&2
+  exit 1
+fi

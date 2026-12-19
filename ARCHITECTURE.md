@@ -1,0 +1,81 @@
+# Architecture
+
+How the code is organised and why. For game rules and gestures, see [docs/design.md](docs/design.md).
+
+> **Status:** this is the planned structure. Today the only code is the Ebitengine starter in `main.go`. Update this document as packages are added.
+
+## Goals
+
+- **One game, three platforms.** Phone, browser and PC share everything except a small entry point.
+- **Testable without a window.** Rules and gesture recognition are plain Go and never import Ebitengine.
+- **Repeatable.** The same inputs and random seed always produce the same game.
+
+## Packages
+
+| Package | Job | Uses Ebitengine |
+|---|---|---|
+| `main` (root) | PC and browser entry point: sets up the window and starts the game | Yes |
+| `mobile` | Android and iOS entry point: passes the game to `mobile.SetGame` | Yes |
+| `internal/app` | Implements `ebiten.Game`, connects the packages below, and switches between menu, play and game over | Yes |
+| `internal/input` | Reads touches, mouse and keys into one kind of pointer event | Yes |
+| `internal/gesture` | Turns pointer events into gestures | No |
+| `internal/sim` | All game rules: waves, units, spells, collisions | No |
+| `internal/render` | Draws the simulation and HUD, and plays sound | Yes |
+
+`ebitenmobile` can't bind a `main` package, so the game lives in `internal/app` and both entry points stay tiny.
+
+## What happens each tick
+
+Ebitengine calls `Update` 60 times per second:
+
+```
+touch / mouse / keys
+        |
+  internal/input      pointer events: ID, position, down/move/up
+        |
+  internal/gesture    tap, hold, drag, flick
+        |
+  internal/sim        pick target, cast spell, advance one tick
+        |
+  events              bolt hit, unit died, grave raised...
+        |
+  internal/render     sounds and particles
+```
+
+`Draw` runs separately, at the display's frame rate. It reads the simulation and never changes it.
+
+## Key decisions
+
+**Gestures don't know about the game.** The recogniser reports what the finger did and where, and the simulation decides what was touched. The recogniser is given the casting zone's boundary, because where a press starts decides whether it can become a flick. For a double-tap, the simulation remembers which zombie the previous tap picked, because the zombie may have moved between taps.
+
+**Both control schemes lead to the same spell commands.** Gestures and the 1 to 4 keys each produce a command such as "raise this grave". Mana, cooldown and target checks happen once, in the simulation.
+
+**Time is counted in ticks.** Rules are written per second and converted using a fixed 60 ticks per second. Nothing in the simulation reads the clock.
+
+**Randomness is passed in.** The simulation receives its random source when created, so tests can use a fixed seed.
+
+**The simulation reports events.** It never plays sounds or creates particles. It returns what happened on each tick, and the renderer reacts.
+
+## Coordinates
+
+The world is 44x80 units, with 16 pixels to a unit. `Layout` always returns 720x1280, and Ebitengine scales that to fit the device, so input positions arrive in the same 720x1280 space.
+
+The origin is top left and y points down, as in Ebitengine. The original game's y axis points up, so positions copied from its source must be converted with `y = 80 - y`.
+
+Only `internal/input` and `internal/render` deal with pixels. Everything else uses world units.
+
+## Platform notes
+
+| Platform | Build | Watch for |
+|---|---|---|
+| PC | `go build .` | Resizable window in portrait shape |
+| Browser | `GOOS=js GOARCH=wasm go build -o game.wasm .` | The host page must include `wasm_exec.js` from the same Go version, and block scrolling, pinch zoom and long-press menus. Browsers allow sound only after the first touch or click. |
+| Android, iOS | `ebitenmobile bind -target android ./mobile` (or `-target ios`) | Needs the platform's SDK. Keep gestures clear of system edge swipes, and pause when the app goes to the background. |
+
+In Ebitengine, a touch's position is no longer available on the tick it is released. `internal/input` uses `inpututil.TouchPositionInPreviousTick` to get the end of a flick.
+
+## Testing
+
+- **`gesture`:** feed in pointer events and check the gestures, including the limits of each threshold.
+- **`sim`:** set up a small scene, advance it, and check health, mana and unit counts.
+- **`input`, `render`, `app`:** keep these thin and check them by running the game. Gesture feel has to be tested on a real phone.
