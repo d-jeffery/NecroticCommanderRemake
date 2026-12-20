@@ -13,11 +13,11 @@ The game is mobile-first: it is best played on a touch device where the user can
 Read these before working on the game, and keep them up to date with the code:
 
 - `docs/design.md`: game rules, gesture controls, screen layout
-- `ARCHITECTURE.md`: planned packages, data flow, platform builds
+- `ARCHITECTURE.md`: packages, data flow, platform builds
 
 ## Status
 
-Currently only the Ebitengine "Hello, World!" starter in `main.go`: no game logic, assets or tests yet.
+First playable version: Endless mode with all four spells and all gestures, drawn with placeholder shapes. Not built yet: menu, Guided and Certain Death modes, 1 to 4 keys, sound, final art, and the mobile apps.
 
 ## Commands
 
@@ -28,7 +28,7 @@ go vet ./...
 gofmt -l .                        # lists unformatted files; prints nothing when clean
 gofmt -w .                        # fixes formatting
 go test ./...
-go test ./path/to/pkg -run '^TestName$'   # single test
+go test ./internal/sim -run '^TestDrain$'   # single test
 ```
 
 ## Seeing the game run
@@ -46,8 +46,9 @@ The `go-ebiten-mcp` server (`.mcp.json`) starts the game, takes screenshots, sen
 
 ## Architecture
 
-`main()` configures the window and passes a `*Game` to `ebiten.RunGame`, which drives everything through three methods:
+See `ARCHITECTURE.md` for the packages. The rules that matter most:
 
-- `Update` advances game state. It runs at a fixed tick rate (60 per second by default), so logic counts ticks rather than frame time.
-- `Draw` only renders. It runs at the display's frame rate, independently of `Update`, so it must not change game state.
-- `Layout` returns the logical resolution, fixed at 320x240. Ebitengine scales that to the window (640x480), so drawing and cursor coordinates are in 320x240 space, not window pixels.
+- `internal/sim` and `internal/gesture` must not import Ebitengine. Game rules go in `sim`, with a test.
+- `Update` runs 60 times a second and is the only place state changes. Rules count ticks, never clock time. `Draw` runs separately and only reads.
+- Positions are in world units (44x80 on screen, y down), not pixels. The screen is 720x1280.
+- Gesture thresholds are constants at the top of `internal/gesture/gesture.go`; balance values are at the top of `internal/sim/sim.go`.

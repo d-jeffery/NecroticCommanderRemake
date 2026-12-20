@@ -4,9 +4,9 @@ You are the Necrotic Commander, an ancient master of death and decay. The local 
 
 This is a remake of the js13kGames 2022 entry [Necrotic Commander](https://js13kgames.com/2022/games/necrotic-commander) ([original source](https://github.com/js13kGames/necrotic-commander)), written in Go with [Ebitengine](https://ebitengine.org). It is designed for touchscreens first, and is also meant to run in the browser and on PC.
 
-> **Status:** early development. The design is written, but the game isn't playable yet: the program only opens a "Hello, World!" window.
+> **Status:** first playable version. Endless mode works with all four spells, drawn with placeholder shapes. Sound, final art, the menu, the other modes and the mobile apps are still to come.
 
-## Planned controls
+## Controls
 
 | Gesture | Spell |
 |---|---|
@@ -15,11 +15,11 @@ This is a remake of the js13kGames 2022 entry [Necrotic Commander](https://js13k
 | Tap a grave, or drag across several | **Raise Dead:** bring corpses back as zombies |
 | Double-tap a zombie | **Corpse Bomb:** blow it up, damaging everything nearby |
 
-With a mouse, make the same gestures using the left button, or press 1 to 4 to ready a spell and click a target.
+With a mouse, make the same gestures using the left button.
 
 ## Running it
 
-You need [Go](https://go.dev/dl/) 1.25 or later. Linux and macOS also need a C compiler and some system libraries; see the [Ebitengine install guide](https://ebitengine.org/en/documents/install.html).
+You need [Go](https://go.dev/dl/) 1.27.5 or later. Linux and macOS also need a C compiler and some system libraries; see the [Ebitengine install guide](https://ebitengine.org/en/documents/install.html).
 
 **On PC:**
 

@@ -74,7 +74,7 @@ Distances are in world units. One unit is roughly 1.5 mm on a typical phone.
 
 The mouse makes the same gestures, with the left button acting as one finger. Touchscreens on PCs and in browsers use touch input.
 
-For precise aiming, and for anyone who finds gestures difficult, the original scheme is also available: press **1** to **4** to ready Nether Bolt, Drain Soul, Raise Dead or Corpse Bomb, then click a target. **Esc** returns to gestures.
+For precise aiming, and for anyone who finds gestures difficult, the original scheme will also be available (not built yet): press **1** to **4** to ready Nether Bolt, Drain Soul, Raise Dead or Corpse Bomb, then click a target. **Esc** returns to gestures.
 
 No spell may depend on multi-touch, because a mouse has only one pointer.
 
@@ -83,6 +83,12 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 - **Resolution:** 720x1280 portrait. World units are 16 pixels, giving a 44x80 unit field plus small side margins.
 - **Wide screens:** keep the portrait shape and fill the sides with the background colour.
 - **HUD:** there are no spell buttons. Health, mana and wave go at the top, so thumbs don't cover them. Keep them clear of notches and rounded corners.
+
+## Layout and movement
+
+- **Positions**, in world units from the top left: graves at x = 4, 10, 16, 28, 34 and 40, with rows every 6 units from y = 14 to 50. The necromancer is at (22, 58). The casting zone starts at y = 52.5.
+- **Movement:** units steer towards their target and push apart when they overlap. This replaces the original engine's physics.
+- **Restart:** after a loss, a tap starts a new game, but only after one second, so that a stray tap doesn't skip the result.
 
 ## Differences from the original
 
@@ -98,4 +104,4 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 
 ## First playable version
 
-Endless mode with placeholder shapes: waves, all four spells, all gestures, and game over with restart. Test on a real phone in the browser before adding art, sound and the other modes, because the gesture thresholds can't be judged with a mouse.
+Built: Endless mode with placeholder shapes, waves, all four spells, all gestures, and game over with restart. Next, test it on a real phone in the browser before adding art, sound and the other modes, because the gesture thresholds can't be judged with a mouse.

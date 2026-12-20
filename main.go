@@ -1,3 +1,4 @@
+// Necrotic Commander for PC and the browser.
 package main
 
 import (
@@ -5,27 +6,19 @@ import (
 
 	ebitenmcp "github.com/bstkhq/go-ebiten-mcp"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+
+	"NecroticCommander/internal/app"
+	"NecroticCommander/internal/screen"
 )
 
-type Game struct{}
-
-func (g *Game) Update() error {
-	return nil
-}
-
-func (g *Game) Draw(screen *ebiten.Image) {
-	ebitenutil.DebugPrint(screen, "Hello, World!")
-}
-
-func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
-	return 320, 240
-}
-
 func main() {
-	ebiten.SetWindowSize(640, 480)
-	ebiten.SetWindowTitle("Hello, World!")
-	if err := ebitenmcp.RunGame(&Game{}); err != nil {
+	ebiten.SetWindowTitle("Necrotic Commander")
+	ebiten.SetWindowSize(screen.Width*5/8, screen.Height*5/8)
+	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
+
+	// The same as ebiten.RunGame unless EBITEN_MCP_ADDR is set.
+	newGame := func() ebiten.Game { return app.New() }
+	if err := ebitenmcp.RunGame(newGame(), ebitenmcp.WithFactory(newGame)); err != nil {
 		log.Fatal(err)
 	}
 }

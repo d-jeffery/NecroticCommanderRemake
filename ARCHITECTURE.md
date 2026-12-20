@@ -2,7 +2,7 @@
 
 How the code is organised and why. For game rules and gestures, see [docs/design.md](docs/design.md).
 
-> **Status:** this is the planned structure. Today the only code is the Ebitengine starter in `main.go`. Update this document as packages are added.
+> **Status:** this describes the code as it is, except where something is marked *planned*.
 
 ## Goals
 
@@ -15,12 +15,15 @@ How the code is organised and why. For game rules and gestures, see [docs/design
 | Package | Job | Uses Ebitengine |
 |---|---|---|
 | `main` (root) | PC and browser entry point: sets up the window and starts the game | Yes |
-| `mobile` | Android and iOS entry point: passes the game to `mobile.SetGame` | Yes |
-| `internal/app` | Implements `ebiten.Game`, connects the packages below, and switches between menu, play and game over | Yes |
+| `mobile` *(planned)* | Android and iOS entry point: passes the game to `mobile.SetGame` | Yes |
+| `internal/app` | Implements `ebiten.Game` and connects the packages below | Yes |
+| `internal/session` | Passes gestures to the simulation, and starts a new game after a loss | No |
 | `internal/input` | Reads touches, mouse and keys into one kind of pointer event | Yes |
 | `internal/gesture` | Turns pointer events into gestures | No |
 | `internal/sim` | All game rules: waves, units, spells, collisions | No |
-| `internal/render` | Draws the simulation and HUD, and plays sound | Yes |
+| `internal/render` | Draws the simulation, effects and HUD. Sound is *planned*. | Yes |
+| `internal/screen` | Screen size, and conversion between pixels and world units | No |
+| `internal/geom` | The 2D vector the others share | No |
 
 `ebitenmobile` can't bind a `main` package, so the game lives in `internal/app` and both entry points stay tiny.
 
@@ -33,13 +36,15 @@ touch / mouse / keys
         |
   internal/input      pointer events: ID, position, down/move/up
         |
+  internal/session
+        |
   internal/gesture    tap, hold, drag, flick
         |
   internal/sim        pick target, cast spell, advance one tick
         |
   events              bolt hit, unit died, grave raised...
         |
-  internal/render     sounds and particles
+  internal/render     effects (sounds planned)
 ```
 
 `Draw` runs separately, at the display's frame rate. It reads the simulation and never changes it.
@@ -48,7 +53,7 @@ touch / mouse / keys
 
 **Gestures don't know about the game.** The recogniser reports what the finger did and where, and the simulation decides what was touched. The recogniser is given the casting zone's boundary, because where a press starts decides whether it can become a flick. For a double-tap, the simulation remembers which zombie the previous tap picked, because the zombie may have moved between taps.
 
-**Both control schemes lead to the same spell commands.** Gestures and the 1 to 4 keys each produce a command such as "raise this grave". Mana, cooldown and target checks happen once, in the simulation.
+**Spells are checked in one place.** Gestures call methods on the simulation such as `Tap` and `Flick`, and it alone checks targets, mana and cooldowns. The *planned* 1 to 4 keys should go through the same checks.
 
 **Time is counted in ticks.** Rules are written per second and converted using a fixed 60 ticks per second. Nothing in the simulation reads the clock.
 
@@ -62,7 +67,7 @@ The world is 44x80 units, with 16 pixels to a unit. `Layout` always returns 720x
 
 The origin is top left and y points down, as in Ebitengine. The original game's y axis points up, so positions copied from its source must be converted with `y = 80 - y`.
 
-Only `internal/input` and `internal/render` deal with pixels. Everything else uses world units.
+Only `internal/input`, `internal/render` and `internal/screen` deal with pixels. Everything else uses world units.
 
 ## Platform notes
 
@@ -72,10 +77,11 @@ Only `internal/input` and `internal/render` deal with pixels. Everything else us
 | Browser | `GOOS=js GOARCH=wasm go build -o game.wasm .` | The host page must include `wasm_exec.js` from the same Go version, and block scrolling, pinch zoom and long-press menus. Browsers allow sound only after the first touch or click. |
 | Android, iOS | `ebitenmobile bind -target android ./mobile` (or `-target ios`) | Needs the platform's SDK. Keep gestures clear of system edge swipes, and pause when the app goes to the background. |
 
-In Ebitengine, a touch's position is no longer available on the tick it is released. `internal/input` uses `inpututil.TouchPositionInPreviousTick` to get the end of a flick.
+In Ebitengine, a touch's position is no longer available on the tick it is released, so `internal/input` remembers the last one. It finds presses and releases by comparing touches with the tick before. Don't use `inpututil` for touches: it can't see the simulated ones from `go-ebiten-mcp`.
 
 ## Testing
 
 - **`gesture`:** feed in pointer events and check the gestures, including the limits of each threshold.
 - **`sim`:** set up a small scene, advance it, and check health, mana and unit counts.
+- **`session`:** check that gestures reach the right spell, and that restarting works.
 - **`input`, `render`, `app`:** keep these thin and check them by running the game. Gesture feel has to be tested on a real phone.
