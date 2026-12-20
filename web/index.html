@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Necrotic Commander</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #001a1a;
+      color: #fff;
+      font-family: sans-serif;
+    }
+    /* Swipes, pinches and long presses belong to the game. */
+    html, body, canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    #status {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="status">Loading...</div>
+  <script src="wasm_exec.js"></script>
+  <script>
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    const status = document.getElementById("status");
+    const go = new Go();
+    WebAssembly.instantiateStreaming(fetch("game.wasm"), go.importObject)
+      .then((result) => {
+        status.remove();
+        return go.run(result.instance);
+      })
+      .catch((err) => {
+        console.error(err);
+        status.textContent = "The game could not be loaded.";
+        document.body.append(status);
+      });
+  </script>
+</body>
+</html>

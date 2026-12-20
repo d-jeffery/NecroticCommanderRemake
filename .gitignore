@@ -1,2 +1,4 @@
 *.exe
 .ebitenmcp/
+/build/
+/build.zip

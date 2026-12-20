@@ -17,11 +17,12 @@ How the code is organised and why. For game rules and gestures, see [docs/design
 | `main` (root) | PC and browser entry point: sets up the window and starts the game | Yes |
 | `mobile` *(planned)* | Android and iOS entry point: passes the game to `mobile.SetGame` | Yes |
 | `internal/app` | Implements `ebiten.Game` and connects the packages below | Yes |
+| `internal/menu` | Intro and help scenes: their buttons, and which scene is showing | No |
 | `internal/session` | Passes gestures to the simulation, and starts a new game after a loss | No |
 | `internal/input` | Reads touches, mouse and keys into one kind of pointer event | Yes |
 | `internal/gesture` | Turns pointer events into gestures | No |
 | `internal/sim` | All game rules: waves, units, spells, collisions | No |
-| `internal/render` | Draws the simulation, effects and HUD. Sound is *planned*. | Yes |
+| `internal/render` | Draws the menu scenes, simulation, effects and HUD. Sound is *planned*. | Yes |
 | `internal/screen` | Screen size, and conversion between pixels and world units | No |
 | `internal/geom` | The 2D vector the others share | No |
 
@@ -47,7 +48,9 @@ touch / mouse / keys
   internal/render     effects (sounds planned)
 ```
 
-`Draw` runs separately, at the display's frame rate. It reads the simulation and never changes it.
+On the intro and help scenes, pointer events go to `internal/menu` instead. The session is created when the player presses Play, so no game runs behind the menu.
+
+`Draw` runs separately, at the display's frame rate. It reads the menu or simulation and never changes it.
 
 ## Key decisions
 
@@ -74,7 +77,7 @@ Only `internal/input`, `internal/render` and `internal/screen` deal with pixels.
 | Platform | Build | Watch for |
 |---|---|---|
 | PC | `go build .` | Resizable window in portrait shape |
-| Browser | `GOOS=js GOARCH=wasm go build -o game.wasm .` | The host page must include `wasm_exec.js` from the same Go version, and block scrolling, pinch zoom and long-press menus. Browsers allow sound only after the first touch or click. |
+| Browser | `sh scripts/build-web.sh`, also run by `.github/workflows/web.yml`, which publishes `main` to GitHub Pages and itch.io | The host page, `web/index.html`, must include `wasm_exec.js` from the same Go version, and block scrolling, pinch zoom and long-press menus. Browsers allow sound only after the first touch or click. |
 | Android, iOS | `ebitenmobile bind -target android ./mobile` (or `-target ios`) | Needs the platform's SDK. Keep gestures clear of system edge swipes, and pause when the app goes to the background. |
 
 In Ebitengine, a touch's position is no longer available on the tick it is released, so `internal/input` remembers the last one. It finds presses and releases by comparing touches with the tick before. Don't use `inpututil` for touches: it can't see the simulated ones from `go-ebiten-mcp`.
@@ -83,5 +86,6 @@ In Ebitengine, a touch's position is no longer available on the tick it is relea
 
 - **`gesture`:** feed in pointer events and check the gestures, including the limits of each threshold.
 - **`sim`:** set up a small scene, advance it, and check health, mana and unit counts.
+- **`menu`:** check where each button leads, and that sliding off one cancels.
 - **`session`:** check that gestures reach the right spell, and that restarting works.
 - **`input`, `render`, `app`:** keep these thin and check them by running the game. Gesture feel has to be tested on a real phone.

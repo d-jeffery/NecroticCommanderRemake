@@ -8,13 +8,15 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 
 	"NecroticCommander/internal/input"
+	"NecroticCommander/internal/menu"
 	"NecroticCommander/internal/render"
 	"NecroticCommander/internal/screen"
 	"NecroticCommander/internal/session"
 )
 
 type Game struct {
-	session *session.Session
+	menu    menu.Menu
+	session *session.Session // nil until play starts
 	input   input.Reader
 	view    *render.View
 }
@@ -22,19 +24,28 @@ type Game struct {
 var _ ebiten.FinalScreenDrawer = (*Game)(nil)
 
 func New() *Game {
-	return &Game{
-		session: session.New(rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))),
-		view:    render.New(),
-	}
+	return &Game{view: render.New()}
 }
 
 func (g *Game) Update() error {
-	g.session.Update(g.input.Poll())
+	events := g.input.Poll()
+	if g.menu.Scene != menu.Play {
+		g.menu.Update(events)
+		if g.menu.Scene == menu.Play {
+			g.session = session.New(rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())))
+		}
+		return nil
+	}
+	g.session.Update(events)
 	g.view.Update(g.session.World.TakeEvents(), g.session.Pointers())
 	return nil
 }
 
 func (g *Game) Draw(dst *ebiten.Image) {
+	if g.menu.Scene != menu.Play {
+		g.view.DrawMenu(dst, &g.menu)
+		return
+	}
 	g.view.Draw(dst, g.session.World, g.session.Pointers(), g.session.CanRestart())
 }
 

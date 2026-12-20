@@ -84,6 +84,12 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 - **Wide screens:** keep the portrait shape and fill the sides with the background colour.
 - **HUD:** there are no spell buttons. Health, mana and wave go at the top, so thumbs don't cover them. Keep them clear of notches and rounded corners.
 
+### Scenes
+
+- **Intro:** shown at launch, with **Play** and **Help** buttons. Play starts Endless mode.
+- **Help:** lists the gesture and effect of each spell. **Back** returns to the intro.
+- **Buttons** work on release, if the finger went down on the same button. Sliding off cancels.
+
 ## Layout and movement
 
 - **Positions**, in world units from the top left: graves at x = 4, 10, 16, 28, 34 and 40, with rows every 6 units from y = 14 to 50. The necromancer is at (22, 58). The casting zone starts at y = 52.5.
@@ -94,7 +100,7 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 
 - **Contact damage is per second.** The original dealt damage on every frame of contact: about 60/s to the tower, and up to 120/s between units. Start at 60/s for both † and tune from there.
 - **Corpse Bomb works with exactly 20 mana.** The original needed more than 20.
-- **You can return to the menu after dying.** The original only restarted the same mode.
+- **You can return to the menu after dying** (not built yet). The original only restarted the same mode.
 - **Holding no longer fires repeated bolts.** Each bolt takes a flick.
 
 ## Open questions
@@ -104,4 +110,4 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 
 ## First playable version
 
-Built: Endless mode with placeholder shapes, waves, all four spells, all gestures, and game over with restart. Next, test it on a real phone in the browser before adding art, sound and the other modes, because the gesture thresholds can't be judged with a mouse.
+Built: intro and help screens, and Endless mode with placeholder shapes, waves, all four spells, all gestures, and game over with restart. Next, test it on a real phone in the browser before adding art, sound and the other modes, because the gesture thresholds can't be judged with a mouse.

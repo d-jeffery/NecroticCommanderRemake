@@ -17,13 +17,14 @@ Read these before working on the game, and keep them up to date with the code:
 
 ## Status
 
-First playable version: Endless mode with all four spells and all gestures, drawn with placeholder shapes. Not built yet: menu, Guided and Certain Death modes, 1 to 4 keys, sound, final art, and the mobile apps.
+First playable version: intro and help screens, and Endless mode with all four spells and all gestures, drawn with placeholder shapes. Not built yet: returning to the menu after a loss, Guided and Certain Death modes, 1 to 4 keys, sound, final art, and the mobile apps.
 
 ## Commands
 
 ```sh
 go run .                          # opens a game window; blocks until it is closed
 go build ./...                    # compile check without opening a window
+sh scripts/build-web.sh           # browser build, into build/web
 go vet ./...
 gofmt -l .                        # lists unformatted files; prints nothing when clean
 gofmt -w .                        # fixes formatting

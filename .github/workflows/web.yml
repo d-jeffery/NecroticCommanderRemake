@@ -1,0 +1,87 @@
+# Builds the browser version. Pushes to main also publish it to GitHub Pages and
+# itch.io; README.md lists the one-time setup. Every build can be downloaded
+# from the run's page, under Artifacts.
+name: Web build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: sh scripts/build-web.sh build/web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: necrotic-commander-web
+          path: build/web
+          if-no-files-found: error
+
+  pages:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: deploy-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: necrotic-commander-web
+          path: web
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  itch:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-itch
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: necrotic-commander-web
+          path: web
+      - name: Install butler, the itch.io uploader
+        env:
+          # Change both together.
+          BUTLER_VERSION: 15.32.0
+          BUTLER_SHA256: 2335971394ef6596f95ded0833e85ee28755e13761716ef4c91d6b11f69162f5
+        run: |
+          curl -fsSL --retry 3 -o butler.zip "https://broth.itch.zone/butler/linux-amd64/$BUTLER_VERSION/archive/default"
+          echo "$BUTLER_SHA256  butler.zip" | sha256sum --check
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+      - name: Upload to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::error::The BUTLER_API_KEY secret is missing. See 'Publishing' in README.md."
+            exit 1
+          fi
+          ./butler/butler push web slothlikeman/necrotic-commander-revival:html5 \
+            --userversion "$GITHUB_RUN_NUMBER-${GITHUB_SHA::7}"

@@ -4,7 +4,6 @@ package main
 import (
 	"log"
 
-	ebitenmcp "github.com/bstkhq/go-ebiten-mcp"
 	"github.com/hajimehoshi/ebiten/v2"
 
 	"NecroticCommander/internal/app"
@@ -18,7 +17,9 @@ func main() {
 
 	// The same as ebiten.RunGame unless EBITEN_MCP_ADDR is set.
 	newGame := func() ebiten.Game { return app.New() }
-	if err := ebitenmcp.RunGame(newGame(), ebitenmcp.WithFactory(newGame)); err != nil {
+
+	// if err := ebitenmcp.RunGame(newGame(), ebitenmcp.WithFactory(newGame)); err != nil {
+	if err := ebiten.RunGame(newGame()); err != nil {
 		log.Fatal(err)
 	}
 }

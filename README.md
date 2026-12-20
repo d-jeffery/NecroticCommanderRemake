@@ -4,7 +4,7 @@ You are the Necrotic Commander, an ancient master of death and decay. The local 
 
 This is a remake of the js13kGames 2022 entry [Necrotic Commander](https://js13kgames.com/2022/games/necrotic-commander) ([original source](https://github.com/js13kGames/necrotic-commander)), written in Go with [Ebitengine](https://ebitengine.org). It is designed for touchscreens first, and is also meant to run in the browser and on PC.
 
-> **Status:** first playable version. Endless mode works with all four spells, drawn with placeholder shapes. Sound, final art, the menu, the other modes and the mobile apps are still to come.
+> **Status:** first playable version. It has an intro screen, a help screen, and Endless mode with all four spells, drawn with placeholder shapes. Sound, final art, the other modes and the mobile apps are still to come.
 
 ## Controls
 
@@ -33,7 +33,22 @@ go run .
 go run github.com/hajimehoshi/wasmserve@latest .
 ```
 
+To make a copy you can host, run `sh scripts/build-web.sh` (in Git Bash on Windows). It writes to `build/web`. GitHub Actions makes the same build on every pull request and push to `main`; download it from the run's page, under Artifacts.
+
 To try it on a phone, connect the phone to the same network and open port 8080 at your computer's IP address. Your firewall may ask you to allow the connection.
+
+## Publishing
+
+Every push to `main` publishes the browser version to:
+
+- GitHub Pages: https://d-jeffery.github.io/NecroticCommanderRemake/
+- itch.io: https://slothlikeman.itch.io/necrotic-commander-revival
+
+This needs some setup once:
+
+1. **GitHub Pages:** in the repository's Settings > Pages, set Source to **GitHub Actions**. A private repository needs a paid GitHub plan for this.
+2. **itch.io key:** create an API key at https://itch.io/user/settings/api-keys. In the repository's Settings > Secrets and variables > Actions, add it as a secret named `BUTLER_API_KEY`.
+3. **itch.io page:** create the page if it doesn't exist, with **HTML** as the kind of project. After the first upload, tick **This file will be played in the browser**, set the size to 450x800, and turn on **Mobile friendly** in portrait.
 
 ## Contributing
 
