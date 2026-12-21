@@ -29,7 +29,7 @@ You are a necromancer on a fixed tower near the bottom of a portrait battlefield
 
 | Unit | Health | Top speed | Behaviour |
 |---|---|---|---|
-| Peasant | 100 | 5 to 6 units/s | Attacks the nearest zombie, or the tower if there are none. When zombies outnumber peasants, the peasants huddle together. |
+| Peasant | 100 | 5 to 6 units/s | Attacks the nearest zombie, or the tower if there are none. When zombies outnumber peasants, the peasants huddle together, on the field below the wave number. |
 | Zombie | 150 | 5 to 6 units/s | Attacks the nearest peasant, or wanders if there are none. |
 
 ### Modes
@@ -82,7 +82,7 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 
 - **Resolution:** 720x1280 portrait. World units are 16 pixels, giving a 44x80 unit field plus small side margins.
 - **Wide screens:** keep the portrait shape and fill the sides with the background colour.
-- **HUD:** there are no spell buttons. Health, mana and wave go at the top, so thumbs don't cover them. Keep them clear of notches and rounded corners.
+- **HUD:** there are no spell buttons. The wave number goes at the top. The health and mana bars go at the bottom, below the field, where they stay in view next to the tower. Thumbs resting in the casting zone may cover them, so check this on a phone. Keep everything clear of notches, rounded corners and the system gesture area at the bottom edge.
 
 ### Scenes
 

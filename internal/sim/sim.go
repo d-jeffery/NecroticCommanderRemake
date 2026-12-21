@@ -73,6 +73,11 @@ const (
 	// closed on each tick. It is also how quickly a knockback wears off.
 	steering = 0.08
 
+	// huddleTop is the highest point outnumbered peasants gather at: on the
+	// field, below the wave number. They arrive above the screen, and would
+	// otherwise huddle out of sight.
+	huddleTop = 10.5
+
 	touchReach  = 2.5 // half the size of a target's touch area
 	aimAssist   = 10 * math.Pi / 180
 	wanderRange = 4.0
@@ -323,7 +328,7 @@ func (w *World) moveUnits() {
 		enemy := w.nearest(u.Pos, func(o *Unit) bool { return o.Kind != u.Kind })
 		switch {
 		case u.Kind == Peasant && zombies > peasants:
-			targets[i] = huddle
+			targets[i] = geom.Vec{X: huddle.X, Y: max(huddleTop, huddle.Y)}
 		case enemy != nil:
 			targets[i] = enemy.Pos
 		case u.Kind == Peasant:

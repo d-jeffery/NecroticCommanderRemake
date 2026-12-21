@@ -337,6 +337,24 @@ func TestPeasantsHuddleWhenOutnumbered(t *testing.T) {
 	}
 }
 
+// Peasants arrive above the screen. Huddling there would leave them out of
+// sight and out of reach.
+func TestPeasantsHuddleOnScreen(t *testing.T) {
+	w := quiet()
+	for _, x := range []float64{15, 30} {
+		w.addUnit(Peasant, at(x, -2))
+	}
+	for _, x := range []float64{10, 20, 30} {
+		add(w, Zombie, at(x, 60))
+	}
+	steps(w, 3*TicksPerSecond)
+	for _, u := range w.Units {
+		if u.Kind == Peasant && u.Pos.Y < huddleTop-1 {
+			t.Errorf("a peasant is huddling at %v, above y = %v", u.Pos, huddleTop)
+		}
+	}
+}
+
 func TestUndefendedTowerFalls(t *testing.T) {
 	w := newWorld()
 	for i := 0; i < 60*60 && !w.Over; i++ {

@@ -197,7 +197,9 @@ func (v *View) drawPointers(dst *ebiten.Image, w *sim.World, pointers []gesture.
 func (v *View) drawHUD(dst *ebiten.Image, w *sim.World) {
 	v.text(dst, fmt.Sprintf("WAVE %d", w.Wave), screen.Width/2, 60, 4)
 
-	const barWidth, barHeight, top = 320, 28, 112
+	// The bars sit below the field, clear of the casting zone where thumbs rest
+	// and of the system gesture area at the bottom edge of phones.
+	const barWidth, barHeight, top = 320, 28, screen.Height - 100
 	bar(dst, 24, top, barWidth, barHeight, w.Health/sim.MaxHealth, blood)
 	bar(dst, screen.Width-24-barWidth, top, barWidth, barHeight, w.Mana/sim.MaxMana, manaColor)
 	if v.manaFlash/6%2 == 1 {
