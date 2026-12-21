@@ -25,6 +25,7 @@ First playable version: intro and help screens, and Endless mode with all four s
 go run .                          # opens a game window; blocks until it is closed
 go build ./...                    # compile check without opening a window
 sh scripts/build-web.sh           # browser build, into build/web
+go run ./cmd/cover                # redraws promo/cover.png; opens a window briefly
 go vet ./...
 gofmt -l .                        # lists unformatted files; prints nothing when clean
 gofmt -w .                        # fixes formatting

@@ -15,6 +15,7 @@ How the code is organised and why. For game rules and gestures, see [docs/design
 | Package | Job | Uses Ebitengine |
 |---|---|---|
 | `main` (root) | PC and browser entry point: sets up the window and starts the game | Yes |
+| `cmd/cover` | Draws the itch.io cover image, `promo/cover.png`, from a hand-placed scene | Yes |
 | `mobile` *(planned)* | Android and iOS entry point: passes the game to `mobile.SetGame` | Yes |
 | `internal/app` | Implements `ebiten.Game` and connects the packages below | Yes |
 | `internal/menu` | Intro and help scenes: their buttons, and which scene is showing | No |

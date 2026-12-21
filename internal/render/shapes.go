@@ -60,3 +60,7 @@ func (v *View) text(dst *ebiten.Image, s string, x, y, scale float64) {
 	op.GeoM.Translate(x, y)
 	dst.DrawImage(img, op)
 }
+
+// Text draws one line of the built-in debug font, centred on x and y, for
+// pictures made outside the game, such as the cover.
+func (v *View) Text(dst *ebiten.Image, s string, x, y, scale float64) { v.text(dst, s, x, y, scale) }
