@@ -13,7 +13,7 @@ The game is mobile-first: it is best played on a touch device where the user can
 Read these before working on the game, and keep them up to date with the code:
 
 - `docs/design.md`: game rules, gesture controls, screen layout
-- `ARCHITECTURE.md`: packages, data flow, platform builds
+- `ARCHITECTURE.md`: packages, data flow, platform builds, and drawing performance (from Ebitengine's [performance tips](https://ebitengine.org/en/documents/performancetips.html))
 
 ## Status
 
@@ -23,6 +23,7 @@ First playable version: intro and help screens, and Guided and Endless modes wit
 
 ```sh
 go run .                          # opens a game window; blocks until it is closed
+go run -tags ebitenginedebug .    # the same, logging every frame's draw commands
 go build ./...                    # compile check without opening a window
 sh scripts/build-web.sh           # browser build, into build/web
 go run ./cmd/cover                # redraws promo/cover.png; opens a window briefly

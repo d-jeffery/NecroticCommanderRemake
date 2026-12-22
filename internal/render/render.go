@@ -113,6 +113,12 @@ func (v *View) Update(events []sim.Event, pointers []gesture.Pointer) {
 
 // Draw draws one frame. canContinue tells it to offer a tap to go on from a
 // lesson or the result.
+//
+// The order keeps draw commands few: Ebitengine batches antialiased shapes
+// together, and a plain rectangle between two of them splits the batch. So
+// everything antialiased, from the tower to the effects, comes in one run, and
+// the units' health bars after it. See "Drawing performance" in
+// ARCHITECTURE.md.
 func (v *View) Draw(dst *ebiten.Image, w *sim.World, pointers []gesture.Pointer, canContinue bool) {
 	dst.Fill(Background)
 	v.drawField(dst, w)
@@ -124,6 +130,7 @@ func (v *View) Draw(dst *ebiten.Image, w *sim.World, pointers []gesture.Pointer,
 		done := float64(e.age+1) / float64(e.life)
 		ring(dst, e.pos, e.radius*done, 5, fade(e.color, 1-done))
 	}
+	drawHealthBars(dst, w)
 	if !w.Over && w.Lesson == sim.NoLesson {
 		v.drawPointers(dst, w, pointers)
 	}
@@ -168,20 +175,32 @@ func (v *View) drawField(dst *ebiten.Image, w *sim.World) {
 func (v *View) drawUnits(dst *ebiten.Image, w *sim.World) {
 	for i := range w.Units {
 		u := &w.Units[i]
-		c := peasant
-		if u.Kind == sim.Zombie {
-			c = zombie
-		}
 		if u.ID == w.DrainID {
-			c = drained
 			line(dst, u.Pos, sim.Tower, 3, fade(drained, 0.5))
 		}
-		circle(dst, u.Pos, sim.UnitRadius, c)
+		circle(dst, u.Pos, sim.UnitRadius, unitColor(w, u))
+	}
+}
+
+// drawHealthBars draws a bar over each hurt unit.
+func drawHealthBars(dst *ebiten.Image, w *sim.World) {
+	for i := range w.Units {
+		u := &w.Units[i]
 		if left := u.Health / u.MaxHealth(); left < 1 {
 			x, y := screen.ToPixels(u.Pos)
-			bar(dst, x-22, y-36, 44, 6, left, c)
+			bar(dst, x-22, y-36, 44, 6, left, unitColor(w, u))
 		}
 	}
+}
+
+func unitColor(w *sim.World, u *sim.Unit) color.RGBA {
+	switch {
+	case u.ID == w.DrainID:
+		return drained
+	case u.Kind == sim.Zombie:
+		return zombie
+	}
+	return peasant
 }
 
 func (v *View) drawPointers(dst *ebiten.Image, w *sim.World, pointers []gesture.Pointer) {

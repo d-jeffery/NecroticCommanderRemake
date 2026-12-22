@@ -65,6 +65,18 @@ Pointer events pass through `internal/menu` first. On the intro and help scenes 
 
 **The simulation reports events.** It never plays sounds or creates particles. It returns what happened on each tick, and the renderer reacts.
 
+## Drawing performance
+
+These follow Ebitengine's [performance tips](https://ebitengine.org/en/documents/performancetips.html). Phones in a browser are the slowest place the game runs, and the GPU's cost there is mostly the number of draw commands.
+
+- **Draw similar things one after another.** Ebitengine merges consecutive draws into one command when they share the target, blend and filter. Shapes drawn with `vector` and antialiasing are merged too, but each run of them costs 4 commands, and a plain rectangle in between starts a new run. That is why `View.Draw` draws everything antialiased, from the tower to the effects, before the health bars. A busy wave takes 9 commands; drawing each unit's bar with the unit took 44.
+- **Measure, don't guess.** `go run -tags ebitenginedebug .` logs every frame's real draw commands, with the line that started each one. Count `draw-triangles` lines in a frame after the first 30 or so, by which time text images have joined Ebitengine's shared texture.
+- **Don't read pixels back, or change an image after drawing from it.** `At`, `ReadPixels` and `WritePixels` wait for the GPU. Text labels are drawn once, cached in `View`, and only read after that. Never draw from the screen. `cmd/cover` reads pixels once, at the end, which is fine for a program that isn't the game.
+- **Don't create images every frame.** Cache them, as the text labels are.
+- **Sound** (*planned*): a new `audio.Player` for each short effect is fine, but music should reuse one player.
+
+The page's tip about preferring the discrete GPU on Windows needs Cgo, and this game is far too light to need it.
+
 ## Coordinates
 
 The world is 44x80 units, with 16 pixels to a unit. `Layout` always returns 720x1280, and Ebitengine scales that to fit the device, so input positions arrive in the same 720x1280 space.
