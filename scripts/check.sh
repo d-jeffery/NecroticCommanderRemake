@@ -56,6 +56,9 @@ if go test -coverprofile="$profile" ./...; then
 	if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
 		echo "Coverage, without the windowed packages: **$total%** (at least $min_coverage% needed)" >>"$GITHUB_STEP_SUMMARY"
 	fi
+	if [ -n "${GITHUB_OUTPUT:-}" ]; then
+		echo "coverage=$total" >>"$GITHUB_OUTPUT" # for the README's badge
+	fi
 	if ! awk -v t="$total" -v m="$min_coverage" 'BEGIN { exit !(t >= m) }'; then
 		fail "coverage $total% is below $min_coverage%"
 	fi

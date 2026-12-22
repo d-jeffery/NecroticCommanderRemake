@@ -18,6 +18,8 @@ jobs:
   # scripts/check.sh, which runs the same way locally.
   check:
     runs-on: ubuntu-latest
+    outputs:
+      coverage: ${{ steps.check.outputs.coverage }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -30,7 +32,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             libgl1-mesa-dev libxcursor-dev libxi-dev libxinerama-dev \
             libxrandr-dev libxxf86vm-dev pkg-config xvfb
-      - run: xvfb-run -a sh scripts/check.sh
+      - id: check
+        run: xvfb-run -a sh scripts/check.sh
 
   build:
     runs-on: ubuntu-latest
@@ -65,6 +68,17 @@ jobs:
         with:
           name: necrotic-commander-web
           path: web
+      # The README's coverage badge reads this, through shields.io. It goes on
+      # Pages only, not into the game uploaded to itch.io.
+      - name: Add the coverage badge's data
+        env:
+          COVERAGE: ${{ needs.check.outputs.coverage }}
+        run: |
+          awk -v c="$COVERAGE" 'BEGIN {
+            color = c >= 95 ? "brightgreen" : c >= 90 ? "green" : "red"
+            printf "{\"schemaVersion\":1,\"label\":\"coverage\",\"message\":\"%s%%\",\"color\":\"%s\"}\n", c, color
+          }' >web/coverage.json
+          cat web/coverage.json
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

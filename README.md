@@ -1,10 +1,12 @@
 # Necrotic Commander
 
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fdaniel-jeffery.me%2FNecroticCommanderRemake%2Fcoverage.json)](https://github.com/d-jeffery/NecroticCommanderRemake/actions/workflows/web.yml)
+
 You are the Necrotic Commander, an ancient master of death and decay. The local peasantry want to dethrone you. Throw dark fire, drain their souls, and raise the dead to fight for you, for as many waves as you can survive.
 
 This is a remake of the js13kGames 2022 entry [Necrotic Commander](https://js13kgames.com/2022/games/necrotic-commander) ([original source](https://github.com/js13kGames/necrotic-commander)), written in Go with [Ebitengine](https://ebitengine.org). It is designed for touchscreens first, and is also meant to run in the browser and on PC.
 
-> **Status:** first playable version. It has an intro screen, a help screen, and Endless mode with all four spells, drawn with placeholder shapes. Sound, final art, the other modes and the mobile apps are still to come.
+> **Status:** first playable version. It has an intro screen, a help screen, and Guided and Endless modes with all four spells, drawn with placeholder shapes. Sound, final art, the other modes and the mobile apps are still to come.
 
 ## Controls
 
@@ -60,7 +62,7 @@ git config core.hooksPath .githooks
 
 New code needs unit tests. Run them with `go test ./...`, and fix formatting with `gofmt -w .`.
 
-Before pushing, run `sh scripts/check.sh`. It is what CI runs before publishing: formatting, `go vet`, [staticcheck](https://staticcheck.dev), and the tests. Together, the packages that can be tested without a window need at least 90% coverage.
+Before pushing, run `sh scripts/check.sh`. It is what CI runs before publishing: formatting, `go vet`, [staticcheck](https://staticcheck.dev), and the tests. Together, the packages that can be tested without a window need at least 90% coverage. The badge at the top shows their coverage on `main`, which the Pages deploy publishes as `coverage.json`.
 
 - [docs/design.md](docs/design.md): game rules, gestures and screen layout
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the code is organised
