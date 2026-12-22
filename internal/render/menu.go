@@ -38,8 +38,8 @@ func (v *View) DrawMenu(dst *ebiten.Image, m *menu.Menu) {
 }
 
 func (v *View) drawIntro(dst *ebiten.Image) {
-	v.text(dst, "NECROTIC", screen.Width/2, 200, 10)
-	v.text(dst, "COMMANDER", screen.Width/2, 330, 10)
+	v.centred(dst, "NECROTIC", 200, 10)
+	v.centred(dst, "COMMANDER", 330, 10)
 
 	necromancer := geom.Vec{X: 22, Y: 33}
 	circle(dst, necromancer, 4, robe)
@@ -50,13 +50,13 @@ func (v *View) drawIntro(dst *ebiten.Image) {
 }
 
 func (v *View) drawHelp(dst *ebiten.Image) {
-	v.text(dst, "HOW TO PLAY", screen.Width/2, 100, 7)
-	v.text(dst, "Survive the waves of peasants", screen.Width/2, 200, 3)
+	v.centred(dst, "HOW TO PLAY", 100, 7)
+	v.centred(dst, "Survive the waves of peasants", 200, 3)
 	for i, s := range helpSpells {
 		y := 300 + float64(i)*190
-		v.text(dst, s.name, screen.Width/2, y, 4)
-		v.text(dst, s.gesture, screen.Width/2, y+54, 3)
-		v.text(dst, s.effect, screen.Width/2, y+98, 2.5)
+		v.centred(dst, s.name, y, 4)
+		v.centred(dst, s.gesture, y+54, 3)
+		v.centred(dst, s.effect, y+98, 2.5)
 	}
 }
 

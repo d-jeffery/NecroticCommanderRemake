@@ -198,45 +198,56 @@ func (v *View) drawPointers(dst *ebiten.Image, w *sim.World, pointers []gesture.
 }
 
 func (v *View) drawHUD(dst *ebiten.Image, w *sim.World) {
-	v.text(dst, fmt.Sprintf("WAVE %d", w.Wave), screen.Width/2, 60, 4)
+	v.centred(dst, fmt.Sprintf("WAVE %d", w.Wave), 60, 4)
 
 	// The bars sit below the field, clear of the casting zone where thumbs rest
 	// and of the system gesture area at the bottom edge of phones.
-	const barWidth, barHeight, top = 320, 28, screen.Height - 100
-	bar(dst, 24, top, barWidth, barHeight, w.Health/sim.MaxHealth, blood)
-	bar(dst, screen.Width-24-barWidth, top, barWidth, barHeight, w.Mana/sim.MaxMana, manaColor)
+	const left, right = hudMargin, screen.Width - hudMargin - barWidth
+	v.labelledBar(dst, left, "HEALTH", w.Health/sim.MaxHealth, blood)
+	v.labelledBar(dst, right, "MANA", w.Mana/sim.MaxMana, manaColor)
 	if v.manaFlash/6%2 == 1 {
-		vector.StrokeRect(dst, screen.Width-24-barWidth, top, barWidth, barHeight, 6, white, false)
+		vector.StrokeRect(dst, right, barTop, barWidth, barHeight, 6, white, false)
 	}
-	v.text(dst, "HEALTH", 24+barWidth/2, top+barHeight/2, 2)
-	v.text(dst, "MANA", screen.Width-24-barWidth/2, top+barHeight/2, 2)
+}
+
+const hudMargin, barWidth, barHeight, barTop = 24, 320, 28, screen.Height - 100
+
+func (v *View) labelledBar(dst *ebiten.Image, x float32, label string, full float64, c color.RGBA) {
+	bar(dst, x, barTop, barWidth, barHeight, full, c)
+	v.text(dst, label, float64(x+barWidth/2), barTop+barHeight/2, 2)
+}
+
+// panel darkens a box across the screen for a card to be drawn on.
+func panel(dst *ebiten.Image, top, height float32) {
+	const margin = 40
+	vector.FillRect(dst, margin, top, screen.Width-2*margin, height, overlay, false)
+	vector.StrokeRect(dst, margin, top, screen.Width-2*margin, height, 4, trailColor, false)
 }
 
 // drawLesson shows what Guided mode is teaching, over the paused field.
 func (v *View) drawLesson(dst *ebiten.Image, l sim.Lesson, canContinue bool) {
-	vector.FillRect(dst, 40, 400, screen.Width-80, 460, overlay, false)
-	vector.StrokeRect(dst, 40, 400, screen.Width-80, 460, 4, trailColor, false)
+	panel(dst, 400, 460)
 	if s, ok := l.Spell(); ok {
 		h := helpSpells[s]
-		v.text(dst, "NEW SPELL", screen.Width/2, 460, 3)
-		v.text(dst, h.name, screen.Width/2, 550, 6)
-		v.text(dst, h.gesture, screen.Width/2, 640, 2.5)
-		v.text(dst, h.effect, screen.Width/2, 700, 2.5)
+		v.centred(dst, "NEW SPELL", 460, 3)
+		v.centred(dst, h.name, 550, 6)
+		v.centred(dst, h.gesture, 640, 2.5)
+		v.centred(dst, h.effect, 700, 2.5)
 	} else {
-		v.text(dst, "GRAVES REFILLED", screen.Width/2, 520, 5)
-		v.text(dst, "Every 10 waves,", screen.Width/2, 620, 2.5)
-		v.text(dst, "the dead return to their graves", screen.Width/2, 670, 2.5)
+		v.centred(dst, "GRAVES REFILLED", 520, 5)
+		v.centred(dst, "Every 10 waves,", 620, 2.5)
+		v.centred(dst, "the dead return to their graves", 670, 2.5)
 	}
 	if canContinue {
-		v.text(dst, "TAP TO START", screen.Width/2, 800, 4)
+		v.centred(dst, "TAP TO START", 800, 4)
 	}
 }
 
 func (v *View) drawGameOver(dst *ebiten.Image, w *sim.World, canRestart bool) {
-	vector.FillRect(dst, 60, 420, screen.Width-120, 340, overlay, false)
-	v.text(dst, "YOU SURVIVED", screen.Width/2, 500, 5)
-	v.text(dst, fmt.Sprintf("TO WAVE %d", w.Wave), screen.Width/2, 590, 5)
+	panel(dst, 420, 340)
+	v.centred(dst, "YOU SURVIVED", 500, 5)
+	v.centred(dst, fmt.Sprintf("TO WAVE %d", w.Wave), 590, 5)
 	if canRestart {
-		v.text(dst, "TAP TO PLAY AGAIN", screen.Width/2, 690, 4)
+		v.centred(dst, "TAP TO PLAY AGAIN", 690, 4)
 	}
 }

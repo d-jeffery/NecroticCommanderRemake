@@ -15,6 +15,9 @@ import (
 	"NecroticCommander/internal/sim"
 )
 
+// modes gives the game that each playing scene starts.
+var modes = map[menu.Scene]sim.Mode{menu.Guided: sim.Guided, menu.Endless: sim.Endless}
+
 type Game struct {
 	menu    menu.Menu
 	session *session.Session // nil until play starts
@@ -38,11 +41,7 @@ func (g *Game) Update() error {
 	}
 	if !g.menu.Scene.Playing() {
 		g.menu.Update(events)
-		if g.menu.Scene.Playing() {
-			mode := sim.Endless
-			if g.menu.Scene == menu.Guided {
-				mode = sim.Guided
-			}
+		if mode, ok := modes[g.menu.Scene]; ok {
 			g.session = session.New(rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())), mode)
 		}
 		return nil

@@ -61,6 +61,11 @@ func (v *View) text(dst *ebiten.Image, s string, x, y, scale float64) {
 	dst.DrawImage(img, op)
 }
 
+// centred draws one line of text across the middle of the screen, centred on y.
+func (v *View) centred(dst *ebiten.Image, s string, y, scale float64) {
+	v.text(dst, s, screen.Width/2, y, scale)
+}
+
 // Text draws one line of the built-in debug font, centred on x and y, for
 // pictures made outside the game, such as the cover.
 func (v *View) Text(dst *ebiten.Image, s string, x, y, scale float64) { v.text(dst, s, x, y, scale) }

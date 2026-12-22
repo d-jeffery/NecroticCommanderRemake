@@ -2,7 +2,11 @@
 // knows what a finger did and where, but nothing about what it touched.
 package gesture
 
-import "NecroticCommander/internal/geom"
+import (
+	"slices"
+
+	"NecroticCommander/internal/geom"
+)
 
 // Recognition thresholds. Distances are in world units, times in ticks (60 per
 // second).
@@ -99,7 +103,7 @@ func (r *Recognizer) Update(events []PointerEvent) []Gesture {
 		out = p.move(e.Pos, out)
 		if e.Phase == Up {
 			out = p.release(out)
-			r.pointers = append(r.pointers[:i], r.pointers[i+1:]...)
+			r.pointers = slices.Delete(r.pointers, i, i+1)
 		}
 	}
 	for i := range r.pointers {
@@ -113,12 +117,7 @@ func (r *Recognizer) Update(events []PointerEvent) []Gesture {
 }
 
 func (r *Recognizer) find(id int) int {
-	for i := range r.pointers {
-		if r.pointers[i].ID == id {
-			return i
-		}
-	}
-	return -1
+	return slices.IndexFunc(r.pointers, func(p Pointer) bool { return p.ID == id })
 }
 
 func (p *Pointer) move(pos geom.Vec, out []Gesture) []Gesture {

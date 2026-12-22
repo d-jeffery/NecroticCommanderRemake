@@ -3,6 +3,8 @@
 package menu
 
 import (
+	"slices"
+
 	"NecroticCommander/internal/geom"
 	"NecroticCommander/internal/gesture"
 )
@@ -104,10 +106,5 @@ func (m *Menu) Update(events []gesture.PointerEvent) {
 }
 
 func (m *Menu) release(id int) {
-	for i, p := range m.presses {
-		if p.id == id {
-			m.presses = append(m.presses[:i], m.presses[i+1:]...)
-			return
-		}
-	}
+	m.presses = slices.DeleteFunc(m.presses, func(p press) bool { return p.id == id })
 }

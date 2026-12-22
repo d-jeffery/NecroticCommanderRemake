@@ -203,10 +203,8 @@ func (w *World) Count(k Kind) int {
 }
 
 func (w *World) unit(id int) *Unit {
-	for i := range w.Units {
-		if w.Units[i].ID == id {
-			return &w.Units[i]
-		}
+	if i := slices.IndexFunc(w.Units, func(u Unit) bool { return u.ID == id }); i >= 0 {
+		return &w.Units[i]
 	}
 	return nil
 }
