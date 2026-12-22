@@ -54,6 +54,9 @@ type Menu struct {
 	presses []press
 }
 
+// Back returns to the intro, from help or a game.
+func (m *Menu) Back() { m.Scene, m.presses = Intro, nil }
+
 // Buttons returns the current scene's buttons.
 func (m *Menu) Buttons() []Button { return buttons[m.Scene] }
 

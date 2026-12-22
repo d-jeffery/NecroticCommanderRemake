@@ -74,7 +74,7 @@ Distances are in world units. One unit is roughly 1.5 mm on a typical phone.
 
 The mouse makes the same gestures, with the left button acting as one finger. Touchscreens on PCs and in browsers use touch input.
 
-For precise aiming, and for anyone who finds gestures difficult, the original scheme will also be available (not built yet): press **1** to **4** to ready Nether Bolt, Drain Soul, Raise Dead or Corpse Bomb, then click a target. **Esc** returns to gestures.
+For precise aiming, and for anyone who finds gestures difficult, the original scheme will also be available (not built yet): press **1** to **4** to ready Nether Bolt, Drain Soul, Raise Dead or Corpse Bomb, then click a target. **Esc** returns to gestures, and a second press returns to the intro.
 
 No spell may depend on multi-touch, because a mouse has only one pointer.
 
@@ -88,6 +88,7 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 
 - **Intro:** shown at launch, with **Guided**, **Endless** and **Help** buttons.
 - **Help:** lists the gesture and effect of each spell. **Back** returns to the intro.
+- **Esc** returns to the intro from help or a game, ending the game. Touch screens have no way back yet.
 - **Buttons** work on release, if the finger went down on the same button. Sliding off cancels.
 
 ## Layout and movement
@@ -100,7 +101,7 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 
 - **Contact damage is per second.** The original dealt damage on every frame of contact: about 60/s to the tower, and up to 120/s between units. Start at 60/s for both † and tune from there.
 - **Corpse Bomb works with exactly 20 mana.** The original needed more than 20.
-- **You can return to the menu after dying** (not built yet). The original only restarted the same mode.
+- **You can return to the menu**, with Esc on PC and in the browser. Touch screens need a way too (not built yet). The original only restarted the same mode.
 - **Holding no longer fires repeated bolts.** Each bolt takes a flick.
 
 ## Open questions

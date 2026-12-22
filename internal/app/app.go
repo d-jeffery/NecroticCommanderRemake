@@ -30,6 +30,12 @@ func New() *Game {
 
 func (g *Game) Update() error {
 	events := g.input.Poll()
+	if g.input.Back() && g.menu.Scene != menu.Intro {
+		// The game is thrown away, along with its effects and trails.
+		g.menu.Back()
+		g.session, g.view = nil, render.New()
+		return nil
+	}
 	if !g.menu.Scene.Playing() {
 		g.menu.Update(events)
 		if g.menu.Scene.Playing() {

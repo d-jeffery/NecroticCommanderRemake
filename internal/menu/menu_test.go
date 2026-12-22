@@ -52,6 +52,20 @@ func TestNavigation(t *testing.T) {
 	}
 }
 
+func TestBack(t *testing.T) {
+	for _, label := range []string{"HELP", "GUIDED", "ENDLESS"} {
+		var m Menu
+		click(t, &m, label)
+		if bs := m.Buttons(); len(bs) > 0 {
+			send(&m, 0, gesture.Down, centre(bs[0])) // a press left over from help
+		}
+		m.Back()
+		if m.Scene != Intro || m.Pressed(0) {
+			t.Errorf("back from %s: scene %d, pressed %v", label, m.Scene, m.Pressed(0))
+		}
+	}
+}
+
 func TestPressMustStartAndEndOnButton(t *testing.T) {
 	var m Menu
 	on, off := centre(m.Buttons()[0]), geom.Vec{}

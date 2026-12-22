@@ -26,7 +26,13 @@ type Reader struct {
 	ids       []ebiten.TouchID
 	last, now []contact
 	events    []gesture.PointerEvent
+	escDown   bool
+	back      bool
 }
+
+// Back reports whether Esc went down on the last Poll. It is read the same way
+// as the pointers, so that go-ebiten-mcp's simulated keys work too.
+func (r *Reader) Back() bool { return r.back }
 
 // Poll returns this tick's events. Call it once per Update. The slice is only
 // valid until the next call.
@@ -42,6 +48,8 @@ func (r *Reader) Poll() []gesture.PointerEvent {
 		r.now = append(r.now, contact{mouseID, screen.ToWorld(float64(x), float64(y))})
 	}
 	r.events = compare(r.events[:0], r.last, r.now)
+	esc := ebiten.IsKeyPressed(ebiten.KeyEscape)
+	r.back, r.escDown = esc && !r.escDown, esc
 	return r.events
 }
 
