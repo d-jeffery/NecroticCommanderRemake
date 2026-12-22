@@ -103,3 +103,35 @@ func TestLessonWaitsForTap(t *testing.T) {
 		t.Fatal("the restart should be guided too")
 	}
 }
+
+// A tap that dismisses a lesson must not swallow another finger's gesture from
+// the same tick. A hold fires only once, so it would be lost for good.
+func TestDismissKeepsOtherGestures(t *testing.T) {
+	s := newSession(sim.Guided)
+	for s.World.Lesson != sim.LearnDrain {
+		if s.World.Lesson != sim.NoLesson {
+			waitAndTap(s)
+		}
+		for i := range s.World.Units {
+			s.World.Units[i].Health = 0 // clear the wave, to reach the next lesson
+		}
+		s.Update(nil)
+	}
+	for !s.CanContinue() {
+		s.Update(nil)
+	}
+
+	peasant := s.World.Units[0]
+	s.Update([]gesture.PointerEvent{{ID: 1, Phase: gesture.Down, Pos: peasant.Pos}})
+	for range gesture.HoldTicks - 1 {
+		s.Update(nil)
+	}
+	// The hold becomes due on the same tick as the other finger's tap.
+	s.Update([]gesture.PointerEvent{{ID: 2, Phase: gesture.Down}, {ID: 2, Phase: gesture.Up}})
+	if s.World.Lesson != sim.NoLesson {
+		t.Fatal("the tap should dismiss the lesson")
+	}
+	if s.World.DrainID != peasant.ID {
+		t.Error("the hold on the same tick should start draining")
+	}
+}

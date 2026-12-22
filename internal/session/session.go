@@ -54,7 +54,8 @@ func (s *Session) Update(events []gesture.PointerEvent) {
 					s.World.Dismiss()
 				}
 				s.waitTicks = 0
-				return
+				// Other fingers' gestures from this tick still count.
+				continue
 			}
 			s.World.Tap(g.Pos)
 		case gesture.Hold:
