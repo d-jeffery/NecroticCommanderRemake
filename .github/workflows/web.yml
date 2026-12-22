@@ -1,6 +1,7 @@
-# Builds the browser version. Pushes to main also publish it to GitHub Pages and
-# itch.io; README.md lists the one-time setup. Every build can be downloaded
-# from the run's page, under Artifacts.
+# Checks the code and builds the browser version. Pushes to main also publish
+# it to GitHub Pages and itch.io, but only when the checks pass; README.md lists
+# the one-time setup. Every build can be downloaded from the run's page, under
+# Artifacts.
 name: Web build
 
 on:
@@ -13,6 +14,24 @@ permissions:
   contents: read
 
 jobs:
+  # Formatting, go vet, staticcheck, and the tests with a coverage floor: see
+  # scripts/check.sh, which runs the same way locally.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      # Ebitengine needs these to build on Linux, and its tests need a display.
+      - name: Install Ebitengine's Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1-mesa-dev libxcursor-dev libxi-dev libxinerama-dev \
+            libxrandr-dev libxxf86vm-dev pkg-config xvfb
+      - run: xvfb-run -a sh scripts/check.sh
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -28,7 +47,7 @@ jobs:
           if-no-files-found: error
 
   pages:
-    needs: build
+    needs: [check, build]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -54,7 +73,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
   itch:
-    needs: build
+    needs: [check, build]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency:

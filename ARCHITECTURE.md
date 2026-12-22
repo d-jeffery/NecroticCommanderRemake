@@ -78,7 +78,7 @@ Only `internal/input`, `internal/render` and `internal/screen` deal with pixels.
 | Platform | Build | Watch for |
 |---|---|---|
 | PC | `go build .` | Resizable window in portrait shape |
-| Browser | `sh scripts/build-web.sh`, also run by `.github/workflows/web.yml`, which publishes `main` to GitHub Pages and itch.io | The host page, `web/index.html`, must include `wasm_exec.js` from the same Go version, and block scrolling, pinch zoom and long-press menus. Browsers allow sound only after the first touch or click. |
+| Browser | `sh scripts/build-web.sh`, also run by `.github/workflows/web.yml`, which publishes `main` to GitHub Pages and itch.io once `scripts/check.sh` passes | The host page, `web/index.html`, must include `wasm_exec.js` from the same Go version, and block scrolling, pinch zoom and long-press menus. Browsers allow sound only after the first touch or click. |
 | Android, iOS | `ebitenmobile bind -target android ./mobile` (or `-target ios`) | Needs the platform's SDK. Keep gestures clear of system edge swipes, and pause when the app goes to the background. |
 
 In Ebitengine, a touch's position is no longer available on the tick it is released, so `internal/input` remembers the last one. It finds presses and releases by comparing touches with the tick before. Don't use `inpututil` for touches: it can't see the simulated ones from `go-ebiten-mcp`.

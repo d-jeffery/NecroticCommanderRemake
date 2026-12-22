@@ -31,6 +31,7 @@ gofmt -l .                        # lists unformatted files; prints nothing when
 gofmt -w .                        # fixes formatting
 go test ./...
 go test ./internal/sim -run '^TestDrain$'   # single test
+sh scripts/check.sh               # everything CI checks before release: gofmt, vet, staticcheck, tests, coverage
 ```
 
 ## Seeing the game run
@@ -44,6 +45,7 @@ The `go-ebiten-mcp` server (`.mcp.json`) starts the game, takes screenshots, sen
 
 - Cover new code with unit tests in the same change. Keep game logic in functions that don't need a window or `*ebiten.Image`, so `go test` can exercise it.
 - Before a commit, formatting must be clean (`gofmt -l .` prints nothing) and `go test ./...` must pass. `.githooks/pre-commit` enforces both; never bypass it with `--no-verify`.
+- Before a push, `sh scripts/check.sh` must pass. CI runs it, and publishes only when it passes. Together, the packages that can be tested without a window need 90% coverage. `internal/app`, `internal/render` and `cmd` are left out of that total, so keep rules out of them.
 - Git does not enable the hook on clone. Run `git config core.hooksPath .githooks` once per clone.
 
 ## Architecture

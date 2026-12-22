@@ -39,10 +39,10 @@ To try it on a phone, connect the phone to the same network and open port 8080 a
 
 ## Publishing
 
-Every push to `main` publishes the browser version to:
+Every push to `main` publishes the browser version, once the checks in `scripts/check.sh` pass, to:
 
 - GitHub Pages: https://d-jeffery.github.io/NecroticCommanderRemake/
-- itch.io: https://slothlikeman.itch.io/necrotic-commander-revival
+- itch.io: https://slothlikeman.itch.io/necrotic-commander
 
 This needs some setup once:
 
@@ -59,6 +59,8 @@ git config core.hooksPath .githooks
 ```
 
 New code needs unit tests. Run them with `go test ./...`, and fix formatting with `gofmt -w .`.
+
+Before pushing, run `sh scripts/check.sh`. It is what CI runs before publishing: formatting, `go vet`, [staticcheck](https://staticcheck.dev), and the tests. Together, the packages that can be tested without a window need at least 90% coverage.
 
 - [docs/design.md](docs/design.md): game rules, gestures and screen layout
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the code is organised
