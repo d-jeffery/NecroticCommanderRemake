@@ -83,5 +83,5 @@ jobs:
             echo "::error::The BUTLER_API_KEY secret is missing. See 'Publishing' in README.md."
             exit 1
           fi
-          ./butler/butler push web slothlikeman/necrotic-commander-revival:html5 \
+          ./butler/butler push web slothlikeman/necrotic-commander:html5 \
             --userversion "$GITHUB_RUN_NUMBER-${GITHUB_SHA::7}"
