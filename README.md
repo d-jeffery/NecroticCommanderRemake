@@ -1,5 +1,6 @@
 # Necrotic Commander
 
+[![Build](https://github.com/d-jeffery/NecroticCommanderRemake/actions/workflows/web.yml/badge.svg?branch=main)](https://github.com/d-jeffery/NecroticCommanderRemake/actions/workflows/web.yml?query=branch%3Amain)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fdaniel-jeffery.me%2FNecroticCommanderRemake%2Fcoverage.json)](https://github.com/d-jeffery/NecroticCommanderRemake/actions/workflows/web.yml)
 
 You are the Necrotic Commander, an ancient master of death and decay. The local peasantry want to dethrone you. Throw dark fire, drain their souls, and raise the dead to fight for you, for as many waves as you can survive.
