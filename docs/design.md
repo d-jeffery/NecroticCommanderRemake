@@ -34,7 +34,7 @@ You are a necromancer on a fixed tower near the bottom of a portrait battlefield
 
 ### Modes
 
-- **Guided:** pauses to teach spells at waves 1, 3 and 5, and explains the grave refill at wave 10. The text must be rewritten to teach the gestures.
+- **Guided:** teaches one spell per wave: Nether Bolt in wave 1, Drain Soul in wave 2, Raise Dead in wave 3 and Corpse Bomb in wave 4. At the start of each of those waves the game pauses on a card that names the spell, its gesture and its effect, and a tap starts the wave. A spell does nothing until its wave, without spending mana or flashing the mana bar. Wave 10 pauses the same way to explain the grave refill. After that it plays like Endless. (The original taught at waves 1, 3 and 5.)
 - **Endless:** no instructions.
 - **Certain Death:** no instructions, and graves never refill.
 
@@ -86,7 +86,7 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 
 ### Scenes
 
-- **Intro:** shown at launch, with **Play** and **Help** buttons. Play starts Endless mode.
+- **Intro:** shown at launch, with **Guided**, **Endless** and **Help** buttons.
 - **Help:** lists the gesture and effect of each spell. **Back** returns to the intro.
 - **Buttons** work on release, if the finger went down on the same button. Sliding off cancels.
 
@@ -94,7 +94,7 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 
 - **Positions**, in world units from the top left: graves at x = 4, 10, 16, 28, 34 and 40, with rows every 6 units from y = 14 to 50. The necromancer is at (22, 58). The casting zone starts at y = 52.5.
 - **Movement:** units steer towards their target and push apart when they overlap. This replaces the original engine's physics.
-- **Restart:** after a loss, a tap starts a new game, but only after one second, so that a stray tap doesn't skip the result.
+- **Restart:** after a loss, a tap starts a new game in the same mode, but only after one second, so that a stray tap doesn't skip the result. Guided lesson cards wait one second before a tap dismisses them, for the same reason.
 
 ## Differences from the original
 
@@ -110,4 +110,4 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 
 ## First playable version
 
-Built: intro and help screens, and Endless mode with placeholder shapes, waves, all four spells, all gestures, and game over with restart. Next, test it on a real phone in the browser before adding art, sound and the other modes, because the gesture thresholds can't be judged with a mouse.
+Built: intro and help screens, and Guided and Endless modes with placeholder shapes, waves, all four spells, all gestures, and game over with restart. Next, test it on a real phone in the browser before adding art, sound and the other modes, because the gesture thresholds can't be judged with a mouse.

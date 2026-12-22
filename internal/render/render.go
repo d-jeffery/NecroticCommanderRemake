@@ -111,8 +111,9 @@ func (v *View) Update(events []sim.Event, pointers []gesture.Pointer) {
 	}
 }
 
-// Draw draws one frame.
-func (v *View) Draw(dst *ebiten.Image, w *sim.World, pointers []gesture.Pointer, canRestart bool) {
+// Draw draws one frame. canContinue tells it to offer a tap to go on from a
+// lesson or the result.
+func (v *View) Draw(dst *ebiten.Image, w *sim.World, pointers []gesture.Pointer, canContinue bool) {
 	dst.Fill(Background)
 	v.drawField(dst, w)
 	v.drawUnits(dst, w)
@@ -123,12 +124,14 @@ func (v *View) Draw(dst *ebiten.Image, w *sim.World, pointers []gesture.Pointer,
 		done := float64(e.age+1) / float64(e.life)
 		ring(dst, e.pos, e.radius*done, 5, fade(e.color, 1-done))
 	}
-	if !w.Over {
+	if !w.Over && w.Lesson == sim.NoLesson {
 		v.drawPointers(dst, w, pointers)
 	}
 	v.drawHUD(dst, w)
 	if w.Over {
-		v.drawGameOver(dst, w, canRestart)
+		v.drawGameOver(dst, w, canContinue)
+	} else if w.Lesson != sim.NoLesson {
+		v.drawLesson(dst, w.Lesson, canContinue)
 	}
 }
 
@@ -207,6 +210,26 @@ func (v *View) drawHUD(dst *ebiten.Image, w *sim.World) {
 	}
 	v.text(dst, "HEALTH", 24+barWidth/2, top+barHeight/2, 2)
 	v.text(dst, "MANA", screen.Width-24-barWidth/2, top+barHeight/2, 2)
+}
+
+// drawLesson shows what Guided mode is teaching, over the paused field.
+func (v *View) drawLesson(dst *ebiten.Image, l sim.Lesson, canContinue bool) {
+	vector.FillRect(dst, 40, 400, screen.Width-80, 460, overlay, false)
+	vector.StrokeRect(dst, 40, 400, screen.Width-80, 460, 4, trailColor, false)
+	if s, ok := l.Spell(); ok {
+		h := helpSpells[s]
+		v.text(dst, "NEW SPELL", screen.Width/2, 460, 3)
+		v.text(dst, h.name, screen.Width/2, 550, 6)
+		v.text(dst, h.gesture, screen.Width/2, 640, 2.5)
+		v.text(dst, h.effect, screen.Width/2, 700, 2.5)
+	} else {
+		v.text(dst, "GRAVES REFILLED", screen.Width/2, 520, 5)
+		v.text(dst, "Every 10 waves,", screen.Width/2, 620, 2.5)
+		v.text(dst, "the dead return to their graves", screen.Width/2, 670, 2.5)
+	}
+	if canContinue {
+		v.text(dst, "TAP TO START", screen.Width/2, 800, 4)
+	}
 }
 
 func (v *View) drawGameOver(dst *ebiten.Image, w *sim.World, canRestart bool) {

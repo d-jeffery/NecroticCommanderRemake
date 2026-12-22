@@ -11,7 +11,7 @@ import (
 
 // Tap raises the grave at p, or blows up a zombie tapped twice in a row.
 func (w *World) Tap(p geom.Vec) {
-	if w.Over {
+	if w.paused() {
 		return
 	}
 	// The second tap only has to land on the same zombie, even if another one
@@ -23,7 +23,7 @@ func (w *World) Tap(p geom.Vec) {
 	}
 	w.tappedID = 0
 	if u := w.unitAt(p); u != nil {
-		if u.Kind == Zombie {
+		if u.Kind == Zombie && w.Knows(CorpseBomb) {
 			w.tappedID, w.tappedAt = u.ID, w.tick
 		}
 		return
@@ -35,7 +35,7 @@ func (w *World) Tap(p geom.Vec) {
 
 // Drag raises every full grave the finger crossed between from and to.
 func (w *World) Drag(from, to geom.Vec) {
-	if w.Over {
+	if w.paused() {
 		return
 	}
 	for i := range w.Graves {
@@ -48,7 +48,7 @@ func (w *World) Drag(from, to geom.Vec) {
 
 // Hold starts draining the peasant at p.
 func (w *World) Hold(p geom.Vec) {
-	if w.Over {
+	if w.paused() || !w.Knows(DrainSoul) {
 		return
 	}
 	u := w.nearest(p, func(u *Unit) bool { return u.Kind == Peasant && inReach(u.Pos, p) })
@@ -61,7 +61,7 @@ func (w *World) Hold(p geom.Vec) {
 // Flick throws a bolt from the tower. During the cooldown it is remembered, and
 // the latest one is thrown when the cooldown ends.
 func (w *World) Flick(dir geom.Vec) {
-	if w.Over || dir == (geom.Vec{}) {
+	if w.paused() || !w.Knows(NetherBolt) || dir == (geom.Vec{}) {
 		return
 	}
 	w.queued = dir
@@ -99,7 +99,8 @@ func (w *World) aim(dir geom.Vec) geom.Vec {
 }
 
 func (w *World) raise(g *Grave) {
-	if !w.spend(RaiseCost) {
+	// A spell not yet taught does nothing: it isn't a lack of mana.
+	if !w.Knows(RaiseDead) || !w.spend(RaiseCost) {
 		return
 	}
 	g.Full = false

@@ -7,15 +7,21 @@ import (
 	"NecroticCommander/internal/geom"
 	"NecroticCommander/internal/menu"
 	"NecroticCommander/internal/screen"
+	"NecroticCommander/internal/sim"
 )
 
-// helpSpells explains each spell in the order the design lists them.
-var helpSpells = []struct{ name, gesture, effect string }{
+// helpSpells explains each spell. It is indexed by sim.Spell, which follows the
+// order the design lists them in.
+var helpSpells = [...]struct{ name, gesture, effect string }{
 	{"NETHER BOLT", "Flick from around your tower", "Hits the first unit, even your zombies"},
 	{"DRAIN SOUL", "Hold a peasant", "Slowly kills them and refills your mana"},
 	{"RAISE DEAD", "Tap a grave, or drag across several", "Turns corpses into zombies"},
 	{"CORPSE BOMB", "Double-tap a zombie", "Blows it up, hurting everything nearby"},
 }
+
+// The lesson card looks up every spell here; this fails to compile if one is
+// missing.
+var _ = helpSpells[sim.CorpseBomb]
 
 // DrawMenu draws the intro or help scene.
 func (v *View) DrawMenu(dst *ebiten.Image, m *menu.Menu) {

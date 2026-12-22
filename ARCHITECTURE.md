@@ -49,7 +49,7 @@ touch / mouse / keys
   internal/render     effects (sounds planned)
 ```
 
-On the intro and help scenes, pointer events go to `internal/menu` instead. The session is created when the player presses Play, so no game runs behind the menu.
+On the intro and help scenes, pointer events go to `internal/menu` instead. The session is created when the player picks Guided or Endless, so no game runs behind the menu. In Guided mode the simulation itself pauses for each lesson, and the session dismisses it on a tap.
 
 `Draw` runs separately, at the display's frame rate. It reads the menu or simulation and never changes it.
 

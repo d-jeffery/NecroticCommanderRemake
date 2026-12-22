@@ -142,6 +142,10 @@ type World struct {
 	Mana   float64
 	Wave   int
 	Over   bool
+	Mode   Mode
+
+	// Lesson is the one on screen. The game waits while it is up.
+	Lesson Lesson
 
 	Units  []Unit
 	Graves []Grave
@@ -159,11 +163,15 @@ type World struct {
 	queued    geom.Vec // direction of a flick waiting for the cooldown
 	tappedID  int      // the zombie the last tap picked
 	tappedAt  int
+	known     int // how many spells, in order, can be cast
 	events    []Event
 }
 
-func New(rng *rand.Rand) *World {
-	w := &World{Health: MaxHealth, Mana: MaxMana, rng: rng, waveTimer: waveDelay}
+func New(rng *rand.Rand, mode Mode) *World {
+	w := &World{Health: MaxHealth, Mana: MaxMana, Mode: mode, rng: rng, waveTimer: waveDelay, known: spellCount}
+	if mode == Guided {
+		w.known = 0
+	}
 	for _, x := range []float64{4, 10, 16, 28, 34, 40} {
 		for y := 14.0; y <= 50; y += 6 {
 			w.Graves = append(w.Graves, Grave{Pos: geom.Vec{X: x, Y: y}, Full: true})
@@ -214,7 +222,7 @@ func (w *World) addUnit(k Kind, pos geom.Vec) *Unit {
 
 // Step advances the game by one tick.
 func (w *World) Step() {
-	if w.Over {
+	if w.paused() {
 		return
 	}
 	w.tick++
@@ -252,6 +260,7 @@ func (w *World) stepWaves() {
 		}
 		w.emit(GravesRefilled, geom.Vec{})
 	}
+	w.teach()
 }
 
 func (w *World) stepMana() {

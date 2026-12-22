@@ -139,7 +139,7 @@ func (g *game) Draw(*ebiten.Image) {
 }
 
 func newGame(out string) *game {
-	g := &game{w: sim.New(rand.New(rand.NewPCG(1, 2))), v: render.New(), out: out}
+	g := &game{w: sim.New(rand.New(rand.NewPCG(1, 2)), sim.Endless), v: render.New(), out: out}
 	g.stage()
 	return g
 }

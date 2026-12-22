@@ -12,6 +12,7 @@ import (
 	"NecroticCommander/internal/render"
 	"NecroticCommander/internal/screen"
 	"NecroticCommander/internal/session"
+	"NecroticCommander/internal/sim"
 )
 
 type Game struct {
@@ -29,10 +30,14 @@ func New() *Game {
 
 func (g *Game) Update() error {
 	events := g.input.Poll()
-	if g.menu.Scene != menu.Play {
+	if !g.menu.Scene.Playing() {
 		g.menu.Update(events)
-		if g.menu.Scene == menu.Play {
-			g.session = session.New(rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())))
+		if g.menu.Scene.Playing() {
+			mode := sim.Endless
+			if g.menu.Scene == menu.Guided {
+				mode = sim.Guided
+			}
+			g.session = session.New(rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())), mode)
 		}
 		return nil
 	}
@@ -42,11 +47,11 @@ func (g *Game) Update() error {
 }
 
 func (g *Game) Draw(dst *ebiten.Image) {
-	if g.menu.Scene != menu.Play {
+	if !g.menu.Scene.Playing() {
 		g.view.DrawMenu(dst, &g.menu)
 		return
 	}
-	g.view.Draw(dst, g.session.World, g.session.Pointers(), g.session.CanRestart())
+	g.view.Draw(dst, g.session.World, g.session.Pointers(), g.session.CanContinue())
 }
 
 // DrawFinalScreen fills the space around the game, which would be black.

@@ -9,22 +9,24 @@ import (
 	"NecroticCommander/internal/sim"
 )
 
-// RestartDelay is how long the result stays up before a tap can dismiss it, so
-// that a tap meant for the game doesn't.
-const RestartDelay = sim.TicksPerSecond
+// ContinueDelay is how long a lesson or the result stays up before a tap can
+// dismiss it, so that a tap meant for the game doesn't.
+const ContinueDelay = sim.TicksPerSecond
 
 type Session struct {
 	World *sim.World
 
 	rng       *rand.Rand
+	mode      sim.Mode
 	gestures  *gesture.Recognizer
-	overTicks int
+	waitTicks int // how long the game has been waiting for a tap
 }
 
-func New(rng *rand.Rand) *Session {
+func New(rng *rand.Rand, mode sim.Mode) *Session {
 	return &Session{
-		World:    sim.New(rng),
+		World:    sim.New(rng, mode),
 		rng:      rng,
+		mode:     mode,
 		gestures: gesture.New(sim.CastZoneTop),
 	}
 }
@@ -32,16 +34,26 @@ func New(rng *rand.Rand) *Session {
 // Pointers returns the fingers that are down.
 func (s *Session) Pointers() []gesture.Pointer { return s.gestures.Pointers() }
 
-// CanRestart reports whether a tap would start a new game.
-func (s *Session) CanRestart() bool { return s.World.Over && s.overTicks >= RestartDelay }
+// Waiting reports whether the game is stopped until a tap: for a lesson, or
+// because it is over.
+func (s *Session) Waiting() bool { return s.World.Over || s.World.Lesson != sim.NoLesson }
+
+// CanContinue reports whether a tap would dismiss the lesson or start a new
+// game.
+func (s *Session) CanContinue() bool { return s.Waiting() && s.waitTicks >= ContinueDelay }
 
 // Update advances the session by one tick.
 func (s *Session) Update(events []gesture.PointerEvent) {
 	for _, g := range s.gestures.Update(events) {
 		switch g.Kind {
 		case gesture.Tap:
-			if s.CanRestart() {
-				s.World, s.overTicks = sim.New(s.rng), 0
+			if s.CanContinue() {
+				if s.World.Over {
+					s.World = sim.New(s.rng, s.mode)
+				} else {
+					s.World.Dismiss()
+				}
+				s.waitTicks = 0
 				return
 			}
 			s.World.Tap(g.Pos)
@@ -53,8 +65,8 @@ func (s *Session) Update(events []gesture.PointerEvent) {
 			s.World.Drag(g.From, g.Pos)
 		}
 	}
-	if s.World.Over {
-		s.overTicks++
+	if s.Waiting() {
+		s.waitTicks++
 	}
 	s.World.Step()
 }

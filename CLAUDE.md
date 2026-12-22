@@ -17,7 +17,7 @@ Read these before working on the game, and keep them up to date with the code:
 
 ## Status
 
-First playable version: intro and help screens, and Endless mode with all four spells and all gestures, drawn with placeholder shapes. Not built yet: returning to the menu after a loss, Guided and Certain Death modes, 1 to 4 keys, sound, final art, and the mobile apps.
+First playable version: intro and help screens, and Guided and Endless modes with all four spells and all gestures, drawn with placeholder shapes. Not built yet: returning to the menu after a loss, Certain Death mode, 1 to 4 keys, sound, final art, and the mobile apps.
 
 ## Commands
 

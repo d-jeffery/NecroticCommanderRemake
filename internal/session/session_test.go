@@ -9,7 +9,7 @@ import (
 	"NecroticCommander/internal/sim"
 )
 
-func newSession() *Session { return New(rand.New(rand.NewPCG(1, 2))) }
+func newSession() *Session { return New(rand.New(rand.NewPCG(1, 2)), sim.Endless) }
 
 // stroke presses, moves and releases over a few ticks.
 func stroke(s *Session, from, to geom.Vec) {
@@ -62,11 +62,44 @@ func TestRestart(t *testing.T) {
 	if s.World != lost {
 		t.Fatal("restarted without a pause")
 	}
-	for !s.CanRestart() {
+	for !s.CanContinue() {
 		s.Update(nil)
 	}
 	s.Update(tap)
-	if s.World == lost || s.World.Over || s.World.Health != sim.MaxHealth || s.CanRestart() {
+	if s.World == lost || s.World.Over || s.World.Health != sim.MaxHealth || s.CanContinue() {
 		t.Error("a tap after the pause should start a new game")
+	}
+}
+
+func TestLessonWaitsForTap(t *testing.T) {
+	s := New(rand.New(rand.NewPCG(1, 2)), sim.Guided)
+	tap := []gesture.PointerEvent{{Phase: gesture.Down}, {Phase: gesture.Up}}
+	for s.World.Lesson == sim.NoLesson {
+		s.Update(nil)
+	}
+	if s.World.Lesson != sim.LearnBolt {
+		t.Fatalf("first lesson %d, want Nether Bolt", s.World.Lesson)
+	}
+	s.Update(tap)
+	if s.World.Lesson == sim.NoLesson {
+		t.Fatal("a tap dismissed the lesson without a pause")
+	}
+	for !s.CanContinue() {
+		s.Update(nil)
+	}
+	s.Update(tap)
+	if s.World.Lesson != sim.NoLesson || s.CanContinue() {
+		t.Fatal("a tap after the pause should dismiss the lesson")
+	}
+
+	// A new game after a loss is guided again.
+	s.World.Health = 0
+	s.Update(nil)
+	for !s.CanContinue() {
+		s.Update(nil)
+	}
+	s.Update(tap)
+	if s.World.Over || s.World.Mode != sim.Guided {
+		t.Fatal("the restart should be guided too")
 	}
 }

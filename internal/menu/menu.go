@@ -12,8 +12,12 @@ type Scene int
 const (
 	Intro Scene = iota
 	Help
-	Play // the game itself, which has no buttons
+	Guided  // the game, teaching the spells; it has no buttons
+	Endless // the game, with every spell from the start
 )
+
+// Playing reports whether the scene is a game rather than a menu.
+func (s Scene) Playing() bool { return s == Guided || s == Endless }
 
 // Button is a rectangle, in world units, that leads to another scene.
 type Button struct {
@@ -28,8 +32,9 @@ func (b Button) contains(p geom.Vec) bool {
 
 var buttons = map[Scene][]Button{
 	Intro: {
-		{Label: "PLAY", Min: geom.Vec{X: 10, Y: 44}, Max: geom.Vec{X: 34, Y: 51}, To: Play},
-		{Label: "HELP", Min: geom.Vec{X: 10, Y: 54}, Max: geom.Vec{X: 34, Y: 61}, To: Help},
+		{Label: "GUIDED", Min: geom.Vec{X: 10, Y: 44}, Max: geom.Vec{X: 34, Y: 51}, To: Guided},
+		{Label: "ENDLESS", Min: geom.Vec{X: 10, Y: 54}, Max: geom.Vec{X: 34, Y: 61}, To: Endless},
+		{Label: "HELP", Min: geom.Vec{X: 10, Y: 64}, Max: geom.Vec{X: 34, Y: 71}, To: Help},
 	},
 	Help: {
 		{Label: "BACK", Min: geom.Vec{X: 10, Y: 68}, Max: geom.Vec{X: 34, Y: 75}, To: Intro},

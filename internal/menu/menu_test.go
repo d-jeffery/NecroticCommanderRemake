@@ -27,14 +27,27 @@ func click(t *testing.T, m *Menu, label string) {
 }
 
 func TestNavigation(t *testing.T) {
-	var m Menu
-	for _, step := range []struct {
+	for _, play := range []struct {
 		label string
 		want  Scene
-	}{{"HELP", Help}, {"BACK", Intro}, {"PLAY", Play}} {
-		click(t, &m, step.label)
-		if m.Scene != step.want {
-			t.Fatalf("%s led to scene %d, want %d", step.label, m.Scene, step.want)
+	}{{"GUIDED", Guided}, {"ENDLESS", Endless}} {
+		var m Menu
+		for _, step := range []struct {
+			label string
+			want  Scene
+		}{{"HELP", Help}, {"BACK", Intro}, play} {
+			click(t, &m, step.label)
+			if m.Scene != step.want {
+				t.Fatalf("%s led to scene %d, want %d", step.label, m.Scene, step.want)
+			}
+		}
+		if !m.Scene.Playing() {
+			t.Errorf("%s should start a game", play.label)
+		}
+	}
+	for _, s := range []Scene{Intro, Help} {
+		if s.Playing() {
+			t.Errorf("scene %d is a menu, not a game", s)
 		}
 	}
 }
@@ -66,7 +79,7 @@ func TestPressMustStartAndEndOnButton(t *testing.T) {
 
 func TestSecondFingerDoesNotCarryOver(t *testing.T) {
 	var m Menu
-	help := centre(m.Buttons()[1])
+	help := centre(m.Buttons()[2])
 	send(&m, 1, gesture.Down, help)
 	send(&m, 2, gesture.Down, help)
 	send(&m, 1, gesture.Up, help)

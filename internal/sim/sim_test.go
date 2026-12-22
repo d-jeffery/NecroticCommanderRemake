@@ -11,7 +11,7 @@ import (
 
 func at(x, y float64) geom.Vec { return geom.Vec{X: x, Y: y} }
 
-func newWorld() *World { return New(rand.New(rand.NewPCG(1, 2))) }
+func newWorld() *World { return New(rand.New(rand.NewPCG(1, 2)), Endless) }
 
 // quiet returns a world where no wave is about to arrive.
 func quiet() *World {
