@@ -14,8 +14,13 @@ type Scene int
 const (
 	Intro Scene = iota
 	Help
-	Guided  // the game, teaching the spells; it has no buttons
-	Endless // the game, with every spell from the start
+	Guided   // the game, teaching the spells
+	Endless  // the game, with every spell from the start
+	GameHelp // help, opened from a game, which waits behind it
+
+	// resume is where a button goes to return to the game that GameHelp
+	// paused.
+	resume Scene = -1
 )
 
 // Playing reports whether the scene is a game rather than a menu.
@@ -41,6 +46,18 @@ var buttons = map[Scene][]Button{
 	Help: {
 		{Label: "BACK", Min: geom.Vec{X: 10, Y: 68}, Max: geom.Vec{X: 34, Y: 75}, To: Intro},
 	},
+	GameHelp: {
+		{Label: "BACK", Min: geom.Vec{X: 10, Y: 68}, Max: geom.Vec{X: 34, Y: 75}, To: resume},
+	},
+	Guided:  gameButtons,
+	Endless: gameButtons,
+}
+
+// gameButtons are for touch screens, which have no Esc key. The top corners
+// are clear of the wave number, and peasants enter further in.
+var gameButtons = []Button{
+	{Label: "MENU", Min: geom.Vec{X: 0.5, Y: 1}, Max: geom.Vec{X: 7.5, Y: 5.5}, To: Intro},
+	{Label: "HELP", Min: geom.Vec{X: 36.5, Y: 1}, Max: geom.Vec{X: 43.5, Y: 5.5}, To: GameHelp},
 }
 
 // press is a finger that went down on a button.
@@ -54,10 +71,30 @@ type press struct {
 type Menu struct {
 	Scene   Scene
 	presses []press
+	rest    []gesture.PointerEvent
+	game    Scene // the game GameHelp returns to
 }
 
-// Back returns to the intro, from help or a game.
-func (m *Menu) Back() { m.Scene, m.presses = Intro, nil }
+// Back returns from help to the game it paused. From anywhere else, it returns
+// to the intro.
+func (m *Menu) Back() {
+	if m.Scene == GameHelp {
+		m.goTo(resume)
+		return
+	}
+	m.goTo(Intro)
+}
+
+// goTo changes the scene. Other fingers' presses belong to the old one.
+func (m *Menu) goTo(s Scene) {
+	switch {
+	case s == resume:
+		s = m.game
+	case m.Scene.Playing():
+		m.game = m.Scene
+	}
+	m.Scene, m.presses = s, nil
+}
 
 // Buttons returns the current scene's buttons.
 func (m *Menu) Buttons() []Button { return buttons[m.Scene] }
@@ -74,7 +111,12 @@ func (m *Menu) Pressed(i int) bool {
 
 // Update handles one tick's events. A button works when a finger goes down on
 // it and is released on it, however long that takes, so sliding off cancels.
-func (m *Menu) Update(events []gesture.PointerEvent) {
+//
+// It returns the events of fingers that did not go down on a button, for the
+// game to read. The slice is only valid until the next call. After a button
+// changes the scene, it returns none.
+func (m *Menu) Update(events []gesture.PointerEvent) []gesture.PointerEvent {
+	m.rest = m.rest[:0]
 	for _, e := range events {
 		if e.Phase == gesture.Down {
 			m.release(e.ID)
@@ -83,26 +125,33 @@ func (m *Menu) Update(events []gesture.PointerEvent) {
 					m.presses = append(m.presses, press{id: e.ID, button: i, over: true})
 				}
 			}
+			if !m.pressing(e.ID) {
+				m.rest = append(m.rest, e)
+			}
 			continue
 		}
-		for i := range m.presses {
-			p := &m.presses[i]
-			if p.id != e.ID {
-				continue
+		i := slices.IndexFunc(m.presses, func(p press) bool { return p.id == e.ID })
+		if i < 0 {
+			m.rest = append(m.rest, e)
+			continue
+		}
+		p := &m.presses[i]
+		b := m.Buttons()[p.button]
+		p.over = b.contains(e.Pos)
+		if e.Phase == gesture.Up {
+			if p.over {
+				// Other fingers' events belong to the old scene, too.
+				m.goTo(b.To)
+				return nil
 			}
-			b := m.Buttons()[p.button]
-			p.over = b.contains(e.Pos)
-			if e.Phase == gesture.Up {
-				if p.over {
-					// Other fingers' presses belong to the old scene.
-					m.Scene, m.presses = b.To, nil
-					return
-				}
-				m.release(e.ID)
-			}
-			break
+			m.release(e.ID)
 		}
 	}
+	return m.rest
+}
+
+func (m *Menu) pressing(id int) bool {
+	return slices.ContainsFunc(m.presses, func(p press) bool { return p.id == id })
 }
 
 func (m *Menu) release(id int) {

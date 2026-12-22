@@ -42,6 +42,11 @@ func (s *Session) Waiting() bool { return s.World.Over || s.World.Lesson != sim.
 // game.
 func (s *Session) CanContinue() bool { return s.Waiting() && s.waitTicks >= ContinueDelay }
 
+// Pause forgets the fingers that are down, before the game stops reading
+// them. A finger lifted while it waits would otherwise stay down, and become a
+// hold when the game goes on.
+func (s *Session) Pause() { s.gestures = gesture.New(sim.CastZoneTop) }
+
 // Update advances the session by one tick.
 func (s *Session) Update(events []gesture.PointerEvent) {
 	for _, g := range s.gestures.Update(events) {

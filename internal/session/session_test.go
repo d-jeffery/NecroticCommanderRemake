@@ -60,6 +60,19 @@ func TestGesturesCastSpells(t *testing.T) {
 	}
 }
 
+func TestPauseForgetsFingers(t *testing.T) {
+	s := newSession(sim.Endless)
+	s.Update([]gesture.PointerEvent{{ID: 1, Phase: gesture.Down, Pos: geom.Vec{X: 22, Y: 30}}})
+	s.Pause()
+	if len(s.Pointers()) != 0 {
+		t.Fatal("a paused session still has a finger down")
+	}
+	s.Update([]gesture.PointerEvent{{ID: 1, Phase: gesture.Up, Pos: geom.Vec{X: 22, Y: 30}}})
+	if len(s.Pointers()) != 0 {
+		t.Error("a release from before the pause brought the finger back")
+	}
+}
+
 func TestRestart(t *testing.T) {
 	s := newSession(sim.Endless)
 	s.World.Health = 0

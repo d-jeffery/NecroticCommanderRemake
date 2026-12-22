@@ -33,21 +33,33 @@ func New() *Game {
 
 func (g *Game) Update() error {
 	events := g.input.Poll()
+	was := g.menu.Scene
 	if g.input.Back() && g.menu.Scene != menu.Intro {
-		// The game is thrown away, along with its effects and trails.
 		g.menu.Back()
-		g.session, g.view = nil, render.New()
-		return nil
+		events = nil
+	} else {
+		// Fingers on a button, such as the menu button in a game, stay out of
+		// the game.
+		events = g.menu.Update(events)
 	}
-	if !g.menu.Scene.Playing() {
-		g.menu.Update(events)
-		if mode, ok := modes[g.menu.Scene]; ok {
-			g.session = session.New(rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())), mode)
+	switch mode, playing := modes[g.menu.Scene]; {
+	case !playing:
+		switch {
+		case g.session == nil:
+		case g.menu.Scene == menu.GameHelp:
+			if was.Playing() {
+				g.session.Pause() // it waits, unchanged, behind help
+			}
+		default:
+			// The game is thrown away, along with its effects and trails.
+			g.session, g.view = nil, render.New()
 		}
-		return nil
+	case g.session == nil:
+		g.session = session.New(rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())), mode)
+	default:
+		g.session.Update(events)
+		g.view.Update(g.session.World.TakeEvents(), g.session.Pointers())
 	}
-	g.session.Update(events)
-	g.view.Update(g.session.World.TakeEvents(), g.session.Pointers())
 	return nil
 }
 
@@ -57,6 +69,7 @@ func (g *Game) Draw(dst *ebiten.Image) {
 		return
 	}
 	g.view.Draw(dst, g.session.World, g.session.Pointers(), g.session.CanContinue())
+	g.view.DrawButtons(dst, &g.menu)
 }
 
 // DrawFinalScreen fills the space around the game, which would be black.

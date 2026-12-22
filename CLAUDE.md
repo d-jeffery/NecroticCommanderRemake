@@ -17,7 +17,7 @@ Read these before working on the game, and keep them up to date with the code:
 
 ## Status
 
-First playable version: intro and help screens, and Guided and Endless modes with all four spells and all gestures, drawn with placeholder shapes. Esc returns to the menu. Not built yet: a way back to the menu on touch screens, Certain Death mode, 1 to 4 keys, sound, final art, and the mobile apps.
+First playable version: intro and help screens, and Guided and Endless modes with all four spells and all gestures, drawn with placeholder shapes. In a game, the Menu button and Esc return to the menu, and the Help button pauses it to show help. Not built yet: Certain Death mode, 1 to 4 keys, sound, final art, and the mobile apps.
 
 ## Commands
 

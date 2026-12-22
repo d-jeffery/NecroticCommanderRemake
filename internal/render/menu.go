@@ -29,9 +29,14 @@ func (v *View) DrawMenu(dst *ebiten.Image, m *menu.Menu) {
 	switch m.Scene {
 	case menu.Intro:
 		v.drawIntro(dst)
-	case menu.Help:
+	case menu.Help, menu.GameHelp:
 		v.drawHelp(dst)
 	}
+	v.DrawButtons(dst, m)
+}
+
+// DrawButtons draws the current scene's buttons, which in a game go over it.
+func (v *View) DrawButtons(dst *ebiten.Image, m *menu.Menu) {
 	for i, b := range m.Buttons() {
 		v.drawButton(dst, b, m.Pressed(i))
 	}
@@ -69,5 +74,7 @@ func (v *View) drawButton(dst *ebiten.Image, b menu.Button, pressed bool) {
 	}
 	vector.FillRect(dst, x0, y0, x1-x0, y1-y0, fill, false)
 	vector.StrokeRect(dst, x0, y0, x1-x0, y1-y0, 4, trailColor, false)
-	v.text(dst, b.Label, float64(x0+x1)/2, float64(y0+y1)/2, 5)
+	// Shrink the label to fit a small button.
+	scale := min(5, 0.75*float64(x1-x0)/float64(len(b.Label)*charWidth))
+	v.text(dst, b.Label, float64(x0+x1)/2, float64(y0+y1)/2, scale)
 }

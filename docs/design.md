@@ -88,7 +88,9 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 
 - **Intro:** shown at launch, with **Guided**, **Endless** and **Help** buttons.
 - **Help:** lists the gesture and effect of each spell. **Back** returns to the intro.
-- **Esc** returns to the intro from help or a game, ending the game. Touch screens have no way back yet.
+- **Game buttons:** a game has two small buttons in its top corners. They work like the other buttons, and a finger that goes down on one never casts a spell.
+  - **Menu** (top left) returns to the intro, ending the game. **Esc** does the same.
+  - **Help** (top right) pauses the game and shows the help scene. Its **Back** button, or Esc, returns to the same game.
 - **Buttons** work on release, if the finger went down on the same button. Sliding off cancels.
 
 ## Layout and movement
@@ -101,7 +103,7 @@ No spell may depend on multi-touch, because a mouse has only one pointer.
 
 - **Contact damage is per second.** The original dealt damage on every frame of contact: about 60/s to the tower, and up to 120/s between units. Start at 60/s for both † and tune from there.
 - **Corpse Bomb works with exactly 20 mana.** The original needed more than 20.
-- **You can return to the menu**, with Esc on PC and in the browser. Touch screens need a way too (not built yet). The original only restarted the same mode.
+- **You can return to the menu**, with the Menu button or Esc. The original only restarted the same mode.
 - **Holding no longer fires repeated bolts.** Each bolt takes a flick.
 
 ## Open questions
